@@ -4,7 +4,7 @@ INSERT OR IGNORE INTO sources (id, name, topic, feed_url, lang, refresh_min) VAL
   ('ynet-main',    'ynet',        'news',    'https://www.ynet.co.il/Integration/StoryRss2.xml', 'he', 15),
   ('walla-israel', 'וואלה',       'news',    'https://www.walla.co.il/rss/feed/news/israel', 'he', 15),
   ('maariv-news',  'מעריב',       'news',    'https://www.maariv.co.il/rss/rsschadashot', 'he', 15),
-  ('globes-main',  'גלובס',       'economy', 'https://www.globes.co.il/webservice/rss/rssfeeder.asmx/FeederNode?iID=2', 'he', 60),
+  ('globes-main',  'גלובס',       'economy', 'https://www.globes.co.il/webservice/rss/rssfeeder.asmx/FeederNode?iID=585', 'he', 60),
   ('ynet-economy', 'ynet',        'economy', 'https://www.ynet.co.il/Integration/StoryRss6.xml', 'he', 60),
   ('ynet-cars',    'ynet',        'cars',    'https://www.ynet.co.il/Integration/StoryRss550.xml', 'he', 60),
   ('walla-cars',   'וואלה',       'cars',    'https://www.walla.co.il/rss/feed/cars', 'he', 60),
