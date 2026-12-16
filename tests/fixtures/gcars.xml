@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>רכב ותחבורה - גלובס</title>
+    <link>https://www.globes.co.il/news/home.aspx?fid=3220#utm_source=RSS</link>
+    <description>מידע עסקי מעודכן במגוון נושאים: הבורסה בתל אביב, וול סטריט ושוקי עולם, ביטוח ופיננסים, הייטק, צרכנות, משפט ועוד</description>
+    <copyright>גלובס</copyright>
+    <language>he</language>
+    <lastBuildDate>Wed, 16 Dec 2026 15:38:30 GMT</lastBuildDate>
+    <managingEditor>feedback@globes.co.il</managingEditor>
+    <ttl>10</ttl>
+    <image>
+      <height>70</height>
+      <width>144</width>
+      <url>https://images.globes.co.il/rss/Globes_logo_RSS_HEB.png</url>
+      <link>https://www.globes.co.il/news/home.aspx?fid=3220#utm_source=RSS</link>
+      <title>רכב ותחבורה - גלובס</title>
+    </image>
+    <item>
+      <title>15 אגורות לקילומטר: באוצר בוחנים מס חדש</title>
+      <link>https://www.globes.co.il/news/article.aspx?did=1001567600#utm_source=RSS</link>
+      <guid isPermaLink="false">1001567600</guid>
+      <description>הממשלה החדשה צפויה להאריך את הטבת המס למכוניות חשמליות כבר בתחילת ינואר, אך עדיין לא ברור באיזה מתווה &amp;#8226; ללא הארכה, מס הקנייה יזנק מ-48% ל-83% &amp;#8226; באוצר בוחנים אפשרות לשלב מס נסועה של 15 אגורות לקילומטר, שיממן את המשך ההטבה</description>
+      <author>דובי בן גדליהו</author>
+      <pubDate>Wed, 16 Dec 2026 04:14:00 GMT</pubDate>
+      <category domain="https://www.globes.co.il/news/מיסוי_רכב.tag">מיסוי רכב</category>
+      <category domain="https://www.globes.co.il/news/מס_קנייה.tag">מס קנייה</category>
+      <category domain="https://www.globes.co.il/news/מכונית_חשמלית.tag">מכונית חשמלית</category>
+      <category domain="https://www.globes.co.il/news/הטבות_מס.tag">הטבות מס</category>
+      <category domain="https://www.globes.co.il/news/מסים.tag">מסים</category>
+      <category domain="https://www.globes.co.il/news/ליסינג.tag">ליסינג</category>
+      <category domain="https://www.globes.co.il/news/משרד_האוצר.tag">משרד האוצר</category>
+      <category domain="https://www.globes.co.il/news/נסועה.tag">נסועה</category>
+      <category domain="https://www.globes.co.il/news/שוק_הרכב.tag">שוק הרכב</category>
+      <category domain="https://www.globes.co.il/news/המומלצות.tag">המומלצות</category>
+      <media:content url="https://res.cloudinary.com/globes/image/upload/c_auto,h_392,w_800/v1650285924/direct/306468ad-1f17-4e13-b680-35585e512be0_yxaelk.jpg" type="image/jpg" expression="full" width="800" height="392">
+        <media:description>עמדת טעינה לרכב חשמלי / צילום: בר לביא</media:description>
+      </media:content>
+    </item>
+<item>
+      <title>הממשיך של אימפריית הרכב חושף: כמה באמת מכניסה כלמוביל</title>
+      <link>https://www.globes.co.il/news/article.aspx?did=1001567626#utm_source=RSS</link>
+      <guid isPermaLink="false">1001567626</guid>
+      <description>בראיון בלעדי שיפורסם בסוף השבוע במוסף G, מספר אסף חרל"פ, יו"ר יבואנית הרכב הגדולה בישראל, על כניסתו לנעליים הגדולות של אביו המנוח ד"ר שמואל חרל"פ &amp;#8226; הוא משתף במורכבות של עסקים בחו"ל כישראלי, מפרט על הפריצה לשוק האירופי ומדבר על התוכניות לעתיד</description>
+      <author>שירה ספיר ובר לביא</author>
+      <pubDate>Wed, 16 Dec 2026 04:28:00 GMT</pubDate>
+      <category domain="https://www.globes.co.il/news/אסף_חרלפ.tag">אסף חרל"פ</category>
+      <category domain="https://www.globes.co.il/news/כלמוביל.tag">כלמוביל</category>
+      <category domain="https://www.globes.co.il/news/שמואל_חרלפ.tag">שמואל חרל''פ</category>
+      <category domain="https://www.globes.co.il/news/יבוא_רכב.tag">יבוא רכב</category>
+      <category domain="https://www.globes.co.il/news/שוק_הרכב.tag">שוק הרכב</category>
+      <media:content url="https://res.cloudinary.com/globes/image/upload/t_800X392/v1797356871/181d2c34-8fde-4d0a-b4cb-7b0e273282d2.png" type="image/png" expression="full" width="800" height="392">
+        <media:description>אסף חרל''פ / צילום: רפי דלויה</media:description>
+      </media:content>
+    </item>
+<item>
+      <title>הנהיגה האוטונומית של טסלה בדרך לכל האיחוד האירופי. מתי בישראל?</title>
+      <link>https://www.globes.co.il/news/article.aspx?did=1001567654#utm_source=RSS</link>
+      <guid isPermaLink="false">1001567654</guid>
+      <description>אחרי ש-12 מדינות כבר אישרו את השימוש במערכת הנהיגה ה"אוטונומית בפיקוח" של טסלה, באיחוד האירופי הצביעו היום בעד פריסה בכלל היבשת &amp;#8226; בנציבות צופים החלטה רשמית בינואר, והחברה מוכנה להפיץ את העדכון בתוך ימים מרגע האישור &amp;#8226; בישראל, למרות ניסוי שאושר בפברואר והבטחות של שרת התחבורה לשעבר, עדיין אין תאריך להפעלה</description>
+      <author>תומר פדובה</author>
+      <pubDate>Tue, 15 Dec 2026 16:55:00 GMT</pubDate>
+      <category domain="https://www.globes.co.il/news/טסלה.tag">טסלה</category>
+      <category domain="https://www.globes.co.il/news/רכב_אוטונומי.tag">רכב אוטונומי</category>
+      <category domain="https://www.globes.co.il/news/אילון_מאסק.tag">אילון מאסק</category>
+      <category domain="https://www.globes.co.il/news/האיחוד_האירופי.tag">האיחוד האירופי</category>
+      <category domain="https://www.globes.co.il/news/אוטוטק.tag">אוטוטק</category>
+      <media:content url="https://res.cloudinary.com/globes/image/upload/t_800X392/v1797353392/2026-03-28T000000Z_1954730833_MT1DPAPIXPRT584629217_RTRMADP_3_DPAPA_e6nhdh.jpg" type="image/jpg" expression="full" width="800" height="392">
+        <media:description>מערכת Tesla Assisted Driving. פועלת ב-12 מדינות באיחוד / צילום: Reuters, Picture Alliance</media:description>
+      </media:content>
+    </item>
+
+  </channel>
+</rss>

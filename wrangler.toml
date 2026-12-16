@@ -1,0 +1,9 @@
+name = "boti-news"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "boti-news"
+database_id = "f66fc152-4305-4501-adf5-d4d6ef33f5a5"
+migrations_dir = "migrations"

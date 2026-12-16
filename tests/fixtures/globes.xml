@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>עמוד הבית - גלובס</title>
+    <link>https://www.globes.co.il/news/home.aspx?fid=2#utm_source=RSS</link>
+    <description>מידע עסקי מעודכן במגוון נושאים: הבורסה בתל אביב, וול סטריט ושוקי עולם, ביטוח ופיננסים, הייטק, צרכנות, משפט ועוד</description>
+    <copyright>גלובס</copyright>
+    <language>he</language>
+    <lastBuildDate>Wed, 16 Dec 2026 20:06:27 GMT</lastBuildDate>
+    <managingEditor>feedback@globes.co.il</managingEditor>
+    <ttl>10</ttl>
+    <image>
+      <height>70</height>
+      <width>144</width>
+      <url>https://images.globes.co.il/rss/Globes_logo_RSS_HEB.png</url>
+      <link>https://www.globes.co.il/news/home.aspx?fid=2#utm_source=RSS</link>
+      <title>עמוד הבית - גלובס</title>
+    </image>
+    <item>
+      <title>מה עושה הטלטלה באבן קיסר לאחזקות של הקיבוצניקים משדות ים?</title>
+      <link>https://www.globes.co.il/news/article.aspx?did=1001567834#utm_source=RSS</link>
+      <guid isPermaLink="false">1001567834</guid>
+      <description>יצרנית המשטחים מקיבוץ שדות ים הגישה לבית המשפט בארה"ב בקשה להליך הגנה מפני נושיה, לאחר שנפסק בין היתר כי עליה לשלם כ־48 מיליון דולר לתובע בקליפורניה &amp;#8226; בעלי המניות הגדולות, קיבוץ שדת ים וקרן טנא, נהנו בעבר ממימושים מכובדים אך כעת סופגים מכה לאחר ששווי החברה צנח ב-99%</description>
+      <author>שירי חביב ולדהורן</author>
+      <pubDate>Wed, 16 Dec 2026 19:00:00 GMT</pubDate>
+      <category domain="https://www.globes.co.il/news/אבן_קיסר.tag">אבן קיסר</category>
+      <category domain="https://www.globes.co.il/news/ישראליות_בוול_סטריט.tag">ישראליות בוול סטריט</category>
+      <category domain="https://www.globes.co.il/news/שדות_ים.tag">שדות ים</category>
+      <category domain="https://www.globes.co.il/news/קרן_טנא.tag">קרן טנא</category>
+      <category domain="https://www.globes.co.il/news/פשיטת_רגל.tag">פשיטת רגל</category>
+      <media:content url="https://res.cloudinary.com/globes/image/upload/t_800X392/v1613288738/old/1384328.jpg" type="image/jpg" expression="full" width="800" height="392">
+        <media:description>מפעל אבן קיסר, קיבוץ שדות ים / צילום: עינת לברון</media:description>
+      </media:content>
+    </item>
+<item>
+      <title>4 חיילים זרים מהגדוד הנפאלי נהרגו מפגיעת פגז צה"ל במתקן או"ם בסוריה</title>
+      <link>https://www.globes.co.il/news/article.aspx?did=1001567687#utm_source=RSS</link>
+      <guid isPermaLink="false">1001567687</guid>
+      <description>צה"ל אישר שפגז ארטילרי פגע בשוגג במתקן, הציע סיוע רפואי ובפינוי והודיע כי יתחקר את התקרית &amp;#8226; לאחר בקשתה מההמשלה להפשיר מיליארד דולר לטובת שיקום עזה,  מועצת השלום בתגובה להודעת הליכוד: "התוכנית והמתווה הוסכמו ע"י ישראל בהנהגת נתניהו". עוד צוין כי "פירוק מלא של חמאס מנשקו הוא דרישה יסודית של התוכנית" &amp;#8226; עדכונים שוטפים</description>
+      <author>N12 ושירות גלובס</author>
+      <pubDate>Wed, 16 Dec 2026 19:41:00 GMT</pubDate>
+      <category domain="https://www.globes.co.il/news/סוריה.tag">סוריה</category>
+      <category domain="https://www.globes.co.il/news/איראן.tag">איראן</category>
+      <category domain="https://www.globes.co.il/news/דונלד_טראמפ.tag">דונלד טראמפ</category>
+      <category domain="https://www.globes.co.il/news/ארהב.tag">ארה"ב</category>
+      <category domain="https://www.globes.co.il/news/צהל.tag">צה"ל</category>
+      <category domain="https://www.globes.co.il/news/חמאס.tag">חמאס</category>
+      <category domain="https://www.globes.co.il/news/רצועת_עזה.tag">רצועת עזה</category>
+      <category domain="https://www.globes.co.il/news/לבנון.tag">לבנון</category>
+      <category domain="https://www.globes.co.il/news/חיזבאללה.tag">חיזבאללה</category>
+      <category domain="https://www.globes.co.il/news/מועצת_השלום.tag">מועצת השלום</category>
+      <category domain="https://www.globes.co.il/news/חותים.tag">חות'ים</category>
+      <category domain="https://www.globes.co.il/news/ערב_הסעודית.tag">ערב הסעודית</category>
+      <category domain="https://www.globes.co.il/news/ישראל_במלחמה.tag">ישראל במלחמה</category>
+      <category domain="https://www.globes.co.il/news/אום.tag">או"ם</category>
+      <media:content url="https://res.cloudinary.com/globes/image/upload/t_800X392/v1752663269/direct/AP25197369587447_wojop6.jpg" type="image/jpg" expression="full" width="800" height="392">
+        <media:description>גבול ישראל וסוריה (ארכיןו) / צילום: ap, Leo Correa</media:description>
+      </media:content>
+    </item>
+<item>
+      <title>ארנונה 2027: באילו ערים אושרו העלאות חריגות והיכן נדחו הבקשות?</title>
+      <link>https://www.globes.co.il/news/article.aspx?did=1001567776#utm_source=RSS</link>
+      <guid isPermaLink="false">1001567776</guid>
+      <description>משרד הפנים אישר שורת העלאות חריגות בארנונה שמתווספות לעלייה אוטומטית של 3.05% בכל הארץ &amp;#8226; המגזר העסקי תוקף: "הרשויות מעמיסות על המשלמים במקום לגבות חובות של מיליארדים"</description>
+      <author>מאיה לוין</author>
+      <pubDate>Wed, 16 Dec 2026 17:00:00 GMT</pubDate>
+      <category domain="https://www.globes.co.il/news/ארנונה.tag">ארנונה</category>
+      <category domain="https://www.globes.co.il/news/עסקים_קטנים_ובינוניים.tag">עסקים קטנים ובינוניים</category>
+      <category domain="https://www.globes.co.il/news/המגזר_העסקי.tag">המגזר העסקי</category>
+      <category domain="https://www.globes.co.il/news/רשויות_מקומיות.tag">רשויות מקומיות</category>
+      <category domain="https://www.globes.co.il/news/משרד_הפנים.tag">משרד הפנים</category>
+      <category domain="https://www.globes.co.il/news/שלטון_מוניציפלי.tag">שלטון מוניציפלי</category>
+      <category domain="https://www.globes.co.il/news/שחר_תורגמן.tag">שחר תורג'מן</category>
+      <category domain="https://www.globes.co.il/news/איגוד_לשכות_המסחר.tag">איגוד לשכות המסחר</category>
+      <category domain="https://www.globes.co.il/news/עיריית_רחובות.tag">עיריית רחובות</category>
+      <category domain="https://www.globes.co.il/news/עיריית_תל_אביב.tag">עיריית תל אביב</category>
+      <category domain="https://www.globes.co.il/news/נצרת.tag">נצרת</category>
+      <category domain="https://www.globes.co.il/news/עיריית_הרצליה.tag">עיריית הרצליה</category>
+      <category domain="https://www.globes.co.il/news/עיריית_רמת_גן.tag">עיריית רמת גן</category>
+      <media:content url="https://res.cloudinary.com/globes/image/upload/t_800X392/v1629014678/COT_Pic/60_g0as2t.jpg" type="image/jpg" expression="full" width="800" height="392">
+        <media:description>ארנונה / אילוסטרציה: טלי בוגדנובסקי</media:description>
+      </media:content>
+    </item>
+
+  </channel>
+</rss>

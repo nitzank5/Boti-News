@@ -1,0 +1,45 @@
+// D1 "boti-news", bound as DB (wrangler.toml / Pages settings). The schema lives in migrations/.
+import type { FeedItem } from '../../shared/types';
+import type { Topic } from '../../shared/topics';
+
+export interface Env {
+  DB?: D1Database;
+}
+
+export const json = (body: unknown, status = 200, maxAge = 0) =>
+  Response.json(body, { status, headers: { 'cache-control': maxAge ? `public, max-age=${maxAge}` : 'no-store' } });
+
+export const noDb = () => json({ error: 'storage not configured' }, 503);
+
+export interface ItemRow {
+  id: string;
+  url: string;
+  topic: string;
+  lang: string;
+  title_orig: string;
+  snippet_orig: string;
+  title_he: string | null;
+  snippet_he: string | null;
+  image_url: string | null;
+  published_at: number;
+  source_name: string;
+}
+
+export const ITEM_COLUMNS =
+  'i.id, i.url, i.topic, i.lang, i.title_orig, i.snippet_orig, i.title_he, i.snippet_he, i.image_url, i.published_at, s.name AS source_name';
+
+export function toFeedItem(r: ItemRow): FeedItem {
+  const translated = !!r.title_he;
+  return {
+    id: r.id,
+    url: r.url,
+    source: r.source_name,
+    topic: r.topic as Topic,
+    title: r.title_he || r.title_orig,
+    snippet: (translated ? r.snippet_he : null) || r.snippet_orig,
+    image: r.image_url,
+    publishedAt: r.published_at,
+    translated,
+    lang: r.lang === 'en' ? 'en' : 'he',
+  };
+}
