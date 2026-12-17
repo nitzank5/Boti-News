@@ -3,9 +3,20 @@ import { TOPICS, isTopic, type TopicFilter } from '../shared/topics';
 import type { FeedCard } from '../shared/types';
 import Card from './components/Card';
 import { fetchFeed } from './lib/api';
+import { relativeTime } from './lib/format';
+import { FONT_STEPS, applyFontStep, getFontStep } from './lib/look';
 
 const TABS: { id: TopicFilter; label: string }[] = [{ id: 'all', label: 'הכל' }, ...TOPICS];
 const REFRESH_MS = 5 * 60_000;
+
+/** The hero: among the newest cards, the widest-covered story that has an image. */
+function pickHero(cards: FeedCard[]): number {
+  let best = -1;
+  cards.slice(0, 8).forEach((c, i) => {
+    if (c.lead.image && (best < 0 || c.size > cards[best]!.size)) best = i;
+  });
+  return best;
+}
 
 const topicFromHash = (): TopicFilter => {
   const h = location.hash.slice(1);
@@ -25,6 +36,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [now, setNow] = useState(Date.now());
+  const [fontStep, setFontStep] = useState(getFontStep);
   const sentinel = useRef<HTMLDivElement>(null);
   const state = tabs[topic];
 
@@ -139,47 +151,81 @@ export default function App() {
     scrollTo({ top: 0 });
   };
 
+  const heroIdx = state ? pickHero(state.cards) : -1;
+  const ordered = state ? (heroIdx > 0 ? [state.cards[heroIdx]!, ...state.cards.filter((_, i) => i !== heroIdx)] : state.cards) : [];
+  const cycleFont = () => {
+    const next = (fontStep + 1) % FONT_STEPS.length;
+    setFontStep(next);
+    applyFontStep(next);
+  };
+
   return (
-    <div className="mx-auto min-h-dvh max-w-2xl bg-white dark:bg-slate-900">
-      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
-        <nav className="flex gap-1 overflow-x-auto px-2 py-2 [scrollbar-width:none]" aria-label="נושאים">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => selectTab(t.id)}
-              aria-current={t.id === topic ? 'page' : undefined}
-              className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                t.id === topic
-                  ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </nav>
+    <div className="mx-auto min-h-dvh max-w-2xl pb-6">
+      <header className="flex items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-1">
+        <a href="/" className="flex items-center gap-2 text-[22px] font-extrabold tracking-tight whitespace-nowrap">
+          <span className="grid size-[30px] place-items-center rounded-[9px] bg-gradient-to-br from-blue-600 to-violet-600 text-[17px] text-white">B</span>
+          Boti News
+        </a>
+        <div className="flex items-center gap-3">
+          {state?.cards[0] && fontStep < 2 && <span className="text-[12px] whitespace-nowrap text-gray-500 dark:text-gray-400">עודכן {relativeTime(state.cards[0].lastSeen, now)}</span>}
+          <button
+            type="button"
+            onClick={cycleFont}
+            aria-label={`גודל טקסט: ${FONT_STEPS[fontStep]!.label}. לחצו לשינוי`}
+            title={`גודל טקסט: ${FONT_STEPS[fontStep]!.label}`}
+            className="flex h-9 items-baseline gap-px rounded-full bg-[#e8eaee] px-3 font-bold dark:bg-[#23262d]"
+          >
+            <span className="text-[13px]">א</span>
+            <span className="text-[19px]">א</span>
+            <span className="ms-1 flex gap-0.5 self-center" aria-hidden>
+              {FONT_STEPS.map((_, i) => (
+                <span key={i} className={`size-1 rounded-full ${i <= fontStep ? 'bg-current' : 'bg-gray-400/40'}`} />
+              ))}
+            </span>
+          </button>
+        </div>
       </header>
 
+      <nav
+        className="sticky top-0 z-10 flex gap-2 overflow-x-auto bg-[#f2f3f5]/95 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3 backdrop-blur [scrollbar-width:none] dark:bg-[#0b0c0f]/95"
+        aria-label="נושאים"
+      >
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => selectTab(t.id)}
+            aria-current={t.id === topic ? 'page' : undefined}
+            className={`shrink-0 rounded-full px-4 py-1.5 text-[0.9rem] font-medium transition-colors ${
+              t.id === topic ? 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900' : 'bg-[#e8eaee] text-gray-700 dark:bg-[#23262d] dark:text-gray-300'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </nav>
+
       {state && state.pending.length > 0 && (
-        <div className="sticky top-14 z-10 flex justify-center py-2">
+        <div className="sticky top-16 z-10 flex justify-center pb-2">
           <button type="button" onClick={showPending} className="rounded-full bg-blue-600 px-4 py-1.5 text-sm font-medium text-white shadow-lg">
             ↑ {state.pending.length === 1 ? 'כתבה חדשה' : `${state.pending.length} כתבות חדשות`}
           </button>
         </div>
       )}
 
-      <main>
+      <main className="flex flex-col gap-2.5 px-3">
         {error && !state && <p className="p-6 text-center text-sm text-red-600">{error}</p>}
-        {!state && !error && <p className="p-6 text-center text-sm text-slate-500">טוען…</p>}
-        {state && state.cards.length === 0 && <p className="p-6 text-center text-sm text-slate-500">אין עדיין כתבות בטאב הזה.</p>}
-        {state?.cards.map((c) => <Card key={c.clusterId} card={c} now={now} />)}
+        {!state && !error && <p className="p-6 text-center text-sm text-gray-500">טוען…</p>}
+        {state && state.cards.length === 0 && <p className="p-6 text-center text-sm text-gray-500">אין עדיין כתבות בטאב הזה.</p>}
+        {ordered.map((c, i) => (
+          <Card key={c.clusterId} card={c} now={now} hero={i === 0 && heroIdx >= 0} showTopic={topic === 'all'} />
+        ))}
         <div ref={sentinel} className="h-px" />
-        {loadingMore && <p className="p-4 text-center text-xs text-slate-500">טוען עוד…</p>}
-        {state && !state.cursor && state.cards.length > 0 && <p className="p-6 text-center text-xs text-slate-400">זה הכל לעכשיו</p>}
+        {loadingMore && <p className="p-4 text-center text-xs text-gray-500">טוען עוד…</p>}
+        {state && !state.cursor && state.cards.length > 0 && <p className="p-6 text-center text-xs text-gray-400">זה הכל לעכשיו</p>}
       </main>
       <footer className="p-4 text-center">
-        <a href="/status" className="text-xs text-slate-400 hover:underline">
+        <a href="/status" className="text-xs text-gray-400 hover:underline">
           סטטוס
         </a>
       </footer>

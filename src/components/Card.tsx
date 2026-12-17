@@ -1,63 +1,58 @@
 import { useState } from 'react';
+import { TOPICS } from '../../shared/topics';
 import type { FeedCard, FeedItem } from '../../shared/types';
 import { fetchCluster } from '../lib/api';
 import { relativeTime } from '../lib/format';
+import { TOPIC_TEXT, sourceColor } from '../lib/look';
 
-function Thumb({ item }: { item: FeedItem }) {
+function useImage(item: FeedItem) {
   const [broken, setBroken] = useState(false);
-  if (item.image && !broken) {
-    return (
-      <img
-        src={item.image}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        onError={() => setBroken(true)}
-        className="size-18 shrink-0 rounded-lg bg-slate-200 object-cover dark:bg-slate-800"
-      />
-    );
-  }
-  // No image or it failed to load: the source's name as a quiet placeholder.
+  return { src: item.image && !broken ? item.image : null, onError: () => setBroken(true) };
+}
+
+function Avatars({ sources, ring }: { sources: string[]; ring: string }) {
   return (
-    <div
-      aria-hidden
-      className="flex size-18 shrink-0 items-center justify-center rounded-lg bg-slate-200 px-1 text-center text-xs font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400"
-    >
-      {item.source}
+    <span className="flex" aria-hidden>
+      {sources.slice(0, 4).map((s, i) => (
+        <i
+          key={s}
+          style={{ background: sourceColor(s) }}
+          className={`grid size-[22px] place-items-center rounded-full border-2 text-[10px] font-bold text-white not-italic ${ring} ${i ? '-ms-[7px]' : ''}`}
+        >
+          {s[0]}
+        </i>
+      ))}
+    </span>
+  );
+}
+
+function Meta({ card, now, onImage }: { card: FeedCard; now: number; onImage?: boolean }) {
+  const sources = [card.lead.source, ...card.otherSources];
+  return (
+    <div className={`mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8rem] ${onImage ? 'text-white/85' : 'text-gray-500 dark:text-gray-400'}`}>
+      <Avatars sources={sources} ring={onImage ? 'border-black/40' : 'border-white dark:border-[#17191e]'} />
+      {card.size > 1 ? (
+        <span className="rounded-full bg-blue-600 px-2.5 py-px text-xs font-bold text-white dark:bg-blue-400 dark:text-gray-950">{card.size} מקורות</span>
+      ) : (
+        <span>{card.lead.source}</span>
+      )}
+      <time dateTime={new Date(card.lead.publishedAt).toISOString()}>{relativeTime(card.lastSeen, now)}</time>
+      {card.lead.translated && <span className="rounded bg-gray-200 px-1.5 text-[10px] dark:bg-gray-800">מתורגם</span>}
     </div>
   );
 }
 
-function Meta({ item, now }: { item: FeedItem; now: number }) {
-  return (
-    <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-slate-500 dark:text-slate-400">
-      <span className="font-medium">{item.source}</span>
-      <span aria-hidden>·</span>
-      <time dateTime={new Date(item.publishedAt).toISOString()}>{relativeTime(item.publishedAt, now)}</time>
-      {item.translated && <span className="rounded bg-slate-200 px-1.5 py-px text-[10px] dark:bg-slate-800">מתורגם</span>}
-    </div>
-  );
-}
-
-const ReadMore = ({ item }: { item: FeedItem }) => (
-  <a
-    href={item.url}
-    target="_blank"
-    rel="noopener noreferrer"
-    className="inline-flex items-center gap-1 rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 active:bg-blue-800"
-  >
-    להמשך קריאה ב-{item.source}
-    <span aria-hidden>←</span>
-  </a>
+const Tag = ({ card, onImage }: { card: FeedCard; onImage?: boolean }) => (
+  <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${onImage ? 'text-white' : TOPIC_TEXT[card.lead.topic]}`}>
+    <span className={`size-[7px] rounded-full ${onImage ? 'bg-white' : 'bg-current'}`} />
+    {TOPICS.find((t) => t.id === card.lead.topic)?.label}
+  </span>
 );
 
-export default function Card({ card, now }: { card: FeedCard; now: number }) {
+function Details({ card, now }: { card: FeedCard; now: number }) {
   const { lead } = card;
-  const [open, setOpen] = useState(false);
   const [group, setGroup] = useState<FeedItem[] | 'loading' | 'error' | null>(null);
   const more = card.size - 1;
-
   const toggleGroup = async () => {
     if (group && group !== 'error') return setGroup(null);
     setGroup('loading');
@@ -67,59 +62,102 @@ export default function Card({ card, now }: { card: FeedCard; now: number }) {
       setGroup('error');
     }
   };
-
   return (
-    <article className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full gap-3 p-3 text-start">
-        <div className="min-w-0 flex-1">
-          <h2 dir="auto" className={`text-[15px] leading-snug font-semibold ${open ? '' : 'line-clamp-3'}`}>
-            {lead.title}
-          </h2>
-          <Meta item={lead} now={now} />
-        </div>
-        <Thumb item={lead} />
-      </button>
-
-      {open && (
-        <div className="px-3 pb-3">
-          {lead.snippet && (
-            <p dir="auto" className="mb-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-              {lead.snippet}
-            </p>
-          )}
-          <ReadMore item={lead} />
-        </div>
+    <div className="px-4 pb-4">
+      {lead.snippet && (
+        <p dir="auto" className="mb-3 text-[0.95rem] leading-relaxed text-gray-700 dark:text-gray-300">
+          {lead.snippet}
+        </p>
       )}
-
-      {more > 0 && (
-        <div className="px-3 pb-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <a
+          href={lead.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 rounded-full bg-gray-900 px-4 py-2 text-sm font-medium text-white active:opacity-80 dark:bg-gray-100 dark:text-gray-900"
+        >
+          להמשך קריאה ב-{lead.source} <span aria-hidden>←</span>
+        </a>
+        {more > 0 && (
           <button
             type="button"
             onClick={toggleGroup}
             aria-expanded={!!group && group !== 'error'}
-            className="rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-300"
+            className="rounded-full bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300"
           >
             {more === 1 ? 'עוד מקור אחד' : `עוד ${more} מקורות`}
-            {card.otherSources.length > 0 && <span className="text-slate-400"> · {card.otherSources.join(', ')}</span>}
           </button>
-          {group === 'loading' && <p className="mt-2 text-xs text-slate-500">טוען…</p>}
-          {group === 'error' && <p className="mt-2 text-xs text-red-600">לא הצלחנו לטעון. נסו שוב.</p>}
-          {Array.isArray(group) && (
-            <ul className="mt-2 space-y-2 border-s-2 border-slate-200 ps-3 dark:border-slate-700">
-              {group.map((i) => (
-                <li key={i.id}>
-                  <a href={i.url} target="_blank" rel="noopener noreferrer" className="block">
-                    <span dir="auto" className="text-sm font-medium hover:underline">
-                      {i.title}
-                    </span>
-                    <Meta item={i} now={now} />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        )}
+      </div>
+      {group === 'loading' && <p className="mt-3 text-xs text-gray-500">טוען…</p>}
+      {group === 'error' && <p className="mt-3 text-xs text-red-600">לא הצלחנו לטעון. נסו שוב.</p>}
+      {Array.isArray(group) && (
+        <ul className="mt-3 space-y-3 border-s-2 border-blue-200 ps-3 dark:border-blue-900">
+          {group.map((i) => (
+            <li key={i.id}>
+              <a href={i.url} target="_blank" rel="noopener noreferrer" className="block">
+                <span dir="auto" className="text-[0.95rem] leading-snug font-medium hover:underline">
+                  {i.title}
+                </span>
+                <span className="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">
+                  {i.source} · {relativeTime(i.publishedAt, now)}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
       )}
+    </div>
+  );
+}
+
+const CARD = 'overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgba(0,0,0,.05)] dark:bg-[#17191e]';
+
+export default function Card({ card, now, hero, showTopic }: { card: FeedCard; now: number; hero?: boolean; showTopic: boolean }) {
+  const [open, setOpen] = useState(false);
+  const img = useImage(card.lead);
+
+  if (hero && img.src) {
+    return (
+      <article className={CARD}>
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="relative block w-full text-start">
+          <img src={img.src} onError={img.onError} alt="" decoding="async" referrerPolicy="no-referrer" className="aspect-[4/3.3] w-full bg-gray-300 object-cover dark:bg-gray-800" />
+          <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/10 via-55% to-transparent p-4 text-white">
+            {showTopic && <Tag card={card} onImage />}
+            <h2 dir="auto" className="mt-1 text-[1.45rem] leading-tight font-extrabold">
+              {card.lead.title}
+            </h2>
+            <Meta card={card} now={now} onImage />
+          </div>
+        </button>
+        {open && <div className="pt-4"><Details card={card} now={now} /></div>}
+      </article>
+    );
+  }
+
+  return (
+    <article className={CARD}>
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full gap-3 p-3.5 text-start">
+        <div className="min-w-0 flex-1">
+          {showTopic && <Tag card={card} />}
+          <h2 dir="auto" className={`mt-1 text-[1.03rem] leading-snug font-bold ${open ? '' : 'line-clamp-4'}`}>
+            {card.lead.title}
+          </h2>
+          <Meta card={card} now={now} />
+        </div>
+        {img.src && (
+          <img
+            src={img.src}
+            onError={img.onError}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="size-[86px] shrink-0 rounded-xl bg-gray-200 object-cover dark:bg-gray-800"
+          />
+        )}
+      </button>
+      {open && <Details card={card} now={now} />}
     </article>
   );
 }
