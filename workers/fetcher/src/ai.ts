@@ -1,7 +1,6 @@
 // One JSON-only call to Claude (structured outputs). Used by clustering (and later translation).
 import Anthropic from '@anthropic-ai/sdk';
-
-export const MODEL = 'claude-haiku-5-5';
+import { AI_MODEL } from '../../../shared/ai';
 
 export interface AiResult<T> {
   data: T;
@@ -30,7 +29,7 @@ export function makeJsonCall(apiKey: string, baseURL?: string): JsonCall {
     let msg: Anthropic.Message;
     try {
       msg = await client.messages.create({
-        model: MODEL,
+        model: AI_MODEL,
         max_tokens: maxTokens,
         system,
         messages: [{ role: 'user', content: user }],

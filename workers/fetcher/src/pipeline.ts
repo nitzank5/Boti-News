@@ -2,6 +2,7 @@
 // Translation (step 4) and clustering (step 5) plug in after storing; until then every item is its own cluster.
 import { parseFeed, type ParsedItem } from '../../../shared/feed';
 import { itemId } from '../../../shared/url';
+import { DAILY_TOKEN_CAP } from '../../../shared/ai';
 import { fetchFeed } from './fetch';
 import type { JsonCall } from './ai';
 import { clusterPending, type ClusterOutcome } from './cluster';
@@ -11,8 +12,6 @@ const MAX_ITEMS_PER_FEED = 60;
 const CRON_SLACK_MS = 60_000; // a run can start a few seconds early; don't skip a 15-minute source because of that
 const CLEANUP_EVERY_MS = 24 * 3600_000;
 const FETCH_LOG_KEEP_MS = 30 * 24 * 3600_000;
-/** Daily AI token ceiling (input + output, UTC day). Above it the feed keeps working without AI until tomorrow. */
-export const DAILY_TOKEN_CAP = 3_000_000;
 
 export interface SourceRow {
   id: string;

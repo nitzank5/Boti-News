@@ -12,7 +12,7 @@
 | תיקייה | מה יש בה |
 |---|---|
 | `src/` | הממשק (React) |
-| `functions/api/` | `GET /api/feed?topic=all\|news\|economy\|tech\|cars&cursor=…`, `GET /api/cluster/:id` |
+| `functions/api/` | `GET /api/feed?topic=all\|news\|economy\|tech\|cars&cursor=…`, `GET /api/cluster/:id`, `GET /api/status` |
 | `workers/fetcher/` | ה-Worker: משיכה, פענוח ושמירה. מריץ את `pipeline.ts` כל 15 דקות |
 | `shared/` | פענוח RSS/Atom, ניקוי טקסט, נירמול URL, טיפוסים |
 | `migrations/` | סכמת D1 (`0001`), רשימת המקורות (`0002`), קיבוץ (`0003`) |
@@ -99,6 +99,17 @@ npm run build && npx wrangler pages dev dist --persist-to .wrangler/state
 **Worker (`boti-news-fetcher`):** Settings → Build → Connect repository → `Boti-News`, root directory `workers/fetcher`, deploy command `npx wrangler deploy`.
 - Secret (לקיבוץ ולתרגום): `ANTHROPIC_API_KEY` (Settings → Variables and Secrets, או `npx wrangler secret put ANTHROPIC_API_KEY`).
 
+## דף סטטוס (שלב 6)
+
+`/status` (קישור בתחתית הפיד). מתרענן כל דקה.
+
+- **מערכת:** ריצה אחרונה של ה-Worker. צהוב אחרי 20 דקות בלי ריצה, אדום אחרי 35.
+- **מקורות:** לכל מקור: עדכון מוצלח אחרון, כתבה אחרונה, כמות ב-24 שעות ושגיאה אחרונה. אדום אחרי 5 כשלונות ברצף. צהוב על כשל בודד, או כשאין הצלחה יותר מ-max(3×תדירות, 60) דקות.
+- **עלות AI:** עלות היום (UTC), פס התקדמות מול התקרה היומית (3M טוקנים, `shared/ai.ts`) ו-7 ימים אחרונים. העלות היא הערכה לפי מחירון. החשבון המדויק ב-Claude Console.
+- **קיבוץ:** מונים לפי `cl_status`, קבוצות ב-24 שעות, ו-60 ההחלטות האחרונות (צירופים ודחיות) עם הנימוק.
+
+התקרה נאכפת ב-Worker: כשסך הטוקנים היום עובר אותה, הקיבוץ (והתרגום, כשיופעל) מדלגים עד חצות UTC.
+
 ## שלבים
 
 - [x] 1. שלד, D1 וטבלאות
@@ -106,4 +117,4 @@ npm run build && npx wrangler pages dev dist --persist-to .wrangler/state
 - [x] 3. מסך הפיד
 - [ ] 4. תרגום (claude-haiku-5-5)
 - [x] 5. קיבוץ (פעיל ברגע שיש `ANTHROPIC_API_KEY`)
-- [ ] 6. דף סטטוס ותקרת עלות
+- [x] 6. דף סטטוס ותקרת עלות

@@ -28,3 +28,14 @@ describe('toRows', () => {
     expect(rows[0].lang).toBe('en');
   });
 });
+
+import { sourceHealth } from '../functions/api/status';
+
+describe('sourceHealth', () => {
+  const ok = { enabled: true, failCount: 0, lastOkAt: NOW - 10 * 60_000, refreshMin: 15 };
+  it('ok when recent', () => expect(sourceHealth(ok, NOW)).toBe('ok'));
+  it('warn after one failure', () => expect(sourceHealth({ ...ok, failCount: 1 }, NOW)).toBe('warn'));
+  it('error after 5 failures in a row', () => expect(sourceHealth({ ...ok, failCount: 5 }, NOW)).toBe('error'));
+  it('warn when no success for over an hour (15-minute source)', () => expect(sourceHealth({ ...ok, lastOkAt: NOW - 61 * 60_000 }, NOW)).toBe('warn'));
+  it('60-minute source is fine 2 hours later', () => expect(sourceHealth({ ...ok, refreshMin: 60, lastOkAt: NOW - 120 * 60_000 }, NOW)).toBe('ok'));
+});

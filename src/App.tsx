@@ -178,6 +178,11 @@ export default function App() {
         {loadingMore && <p className="p-4 text-center text-xs text-slate-500">טוען עוד…</p>}
         {state && !state.cursor && state.cards.length > 0 && <p className="p-6 text-center text-xs text-slate-400">זה הכל לעכשיו</p>}
       </main>
+      <footer className="p-4 text-center">
+        <a href="/status" className="text-xs text-slate-400 hover:underline">
+          סטטוס
+        </a>
+      </footer>
     </div>
   );
 }

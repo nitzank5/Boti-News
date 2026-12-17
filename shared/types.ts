@@ -31,3 +31,57 @@ export interface FeedResponse {
 export interface ClusterResponse {
   items: FeedItem[];
 }
+
+export type Health = 'ok' | 'warn' | 'error';
+
+export interface SourceStatus {
+  id: string;
+  name: string;
+  topic: string;
+  enabled: boolean;
+  refreshMin: number;
+  lastOkAt: number | null;
+  lastTryAt: number | null;
+  lastError: string | null;
+  failCount: number;
+  items24h: number;
+  lastItemAt: number | null;
+  health: Health;
+}
+
+export interface AiDay {
+  day: string; // YYYY-MM-DD (UTC)
+  calls: number;
+  errors: number;
+  tokensIn: number;
+  tokensOut: number;
+  costUsd: number;
+}
+
+export interface ClusterDecision {
+  at: number;
+  decision: 'join' | 'new' | 'rejected';
+  reason: string | null;
+  asked: string | null;
+  item: { title: string; source: string; url: string };
+  cluster: { id: string; leadTitle: string | null; size: number | null };
+}
+
+export interface StatusResponse {
+  now: number;
+  worker: { lastRunAt: number | null; health: Health };
+  sources: SourceStatus[];
+  ai: {
+    model: string;
+    hasRun: boolean;
+    cap: number;
+    today: AiDay;
+    days: AiDay[]; // last 7 UTC days, newest first
+    lastError: { at: number; topic: string; error: string } | null;
+  };
+  clustering: {
+    counts: Record<string, number>; // by cl_status
+    groups24h: number; // clusters with 2+ articles that changed in 24h
+    decisions: ClusterDecision[]; // recent joins and rejections
+  };
+}
