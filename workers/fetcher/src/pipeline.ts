@@ -3,12 +3,16 @@
 import { parseFeed, type ParsedItem } from '../../../shared/feed';
 import { itemId } from '../../../shared/url';
 import { fetchFeed } from './fetch';
+import type { JsonCall } from './ai';
+import { clusterPending, type ClusterOutcome } from './cluster';
 
 export const RETENTION_MS = 14 * 24 * 3600_000;
 const MAX_ITEMS_PER_FEED = 60;
 const CRON_SLACK_MS = 60_000; // a run can start a few seconds early; don't skip a 15-minute source because of that
 const CLEANUP_EVERY_MS = 24 * 3600_000;
 const FETCH_LOG_KEEP_MS = 30 * 24 * 3600_000;
+/** Daily AI token ceiling (input + output, UTC day). Above it the feed keeps working without AI until tomorrow. */
+export const DAILY_TOKEN_CAP = 3_000_000;
 
 export interface SourceRow {
   id: string;
@@ -149,16 +153,30 @@ export async function cleanup(db: D1Database, now: number): Promise<boolean> {
     db.prepare('DELETE FROM items WHERE published_at < ?').bind(cutoff),
     db.prepare('DELETE FROM clusters WHERE last_seen < ? AND id NOT IN (SELECT cluster_id FROM items WHERE cluster_id IS NOT NULL)').bind(cutoff),
     db.prepare('DELETE FROM fetch_log WHERE run_at < ?').bind(now - FETCH_LOG_KEEP_MS),
+    db.prepare('DELETE FROM cluster_log WHERE run_at < ?').bind(cutoff),
     db.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('last_cleanup', ?)").bind(String(now)),
   ]);
   return true;
 }
 
-export async function run(db: D1Database, now = Date.now(), fetcher: typeof fetch = fetch): Promise<SourceOutcome[]> {
+export async function tokensUsedToday(db: D1Database, now: number): Promise<number> {
+  const dayStart = now - (now % (24 * 3600_000));
+  const r = await db.prepare('SELECT COALESCE(SUM(ai_tokens_in + ai_tokens_out), 0) AS n FROM fetch_log WHERE run_at >= ?').bind(dayStart).first<{ n: number }>();
+  return r?.n ?? 0;
+}
+
+export interface RunResult {
+  sources: SourceOutcome[];
+  clusters: ClusterOutcome[] | 'no api key';
+}
+
+export async function run(db: D1Database, now = Date.now(), fetcher: typeof fetch = fetch, ai: JsonCall | null = null): Promise<RunResult> {
   const sources = (
     await db.prepare('SELECT id, name, topic, feed_url, lang, refresh_min, etag, last_modified, last_try_at FROM sources WHERE enabled = 1').all<SourceRow>()
   ).results.filter((s) => isDue(s, now));
   const outcomes = await Promise.all(sources.map((s) => runSource(db, s, now, fetcher)));
+  // Clustering: without a key, articles wait (up to 36 hours) and show on their own meanwhile.
+  const clusters = ai ? await clusterPending(db, ai, now, DAILY_TOKEN_CAP - (await tokensUsedToday(db, now))) : 'no api key';
   await cleanup(db, now);
-  return outcomes;
+  return { sources: outcomes, clusters };
 }

@@ -15,7 +15,7 @@
 | `functions/api/` | `GET /api/feed?topic=all\|news\|economy\|tech\|cars&cursor=…`, `GET /api/cluster/:id` |
 | `workers/fetcher/` | ה-Worker: משיכה, פענוח ושמירה. מריץ את `pipeline.ts` כל 15 דקות |
 | `shared/` | פענוח RSS/Atom, ניקוי טקסט, נירמול URL, טיפוסים |
-| `migrations/` | סכמת D1 (`0001`) ורשימת המקורות (`0002`) |
+| `migrations/` | סכמת D1 (`0001`), רשימת המקורות (`0002`), קיבוץ (`0003`) |
 
 ## מקורות
 
@@ -50,7 +50,29 @@
 3. מפענח RSS 2.0 / Atom, מנקה HTML, חותך תקציר ל-600 תווים, מחלץ תמונה (`enclosure` / `media:content` / `img`).
 4. מזהה כתבה = hash של URL מנורמל (בלי `utm_*` ו-fragment). כתבה קיימת לא נכנסת שוב.
 5. כל כתבה חדשה נפתחת כקבוצה בגודל 1. כתבות באנגלית מסומנות `tr_status = 'pending'` לתרגום (שלב 4).
-6. רישום ב-`fetch_log`. פעם ביום: מחיקת כתבות מעל 14 יום ויומן מעל 30 יום.
+6. קיבוץ (`workers/fetcher/src/cluster.ts`), ראו למטה.
+7. רישום ב-`fetch_log`. פעם ביום: מחיקת כתבות מעל 14 יום ויומן מעל 30 יום.
+
+## קיבוץ (שלב 5)
+
+קריאה אחת ל-`claude-haiku-5-5` לכל נושא שיש בו כתבות חדשות (עד 40 בקריאה), עם פלט JSON מובנה ו-effort נמוך.
+המודל מקבל את הקבוצות הפתוחות מ-36 השעות האחרונות באותו נושא (כותרת מובילה + מקורות), ומחזיר לכל כתבה חדשה מזהה קבוצה קיימת או `new:<תווית>`.
+
+**כללים בקוד (לא סומכים על המודל):**
+- רק קבוצות שהוצעו למודל. מזהה שלא הוצע נדחה.
+- אין שתי כתבות מאותו מקור באותה קבוצה.
+- עד 8 כתבות בקבוצה.
+- הכתבה המובילה = הראשונה שפורסמה. `last_seen` = הכתבה האחרונה, כך שקבוצה עולה בפיד כשמצטרפת אליה כתבה חדשה יותר.
+
+**כשל:** כל כתבה נשארת לבד, ומנסים שוב בריצה הבאה, עד 3 פעמים (`cl_status = 'failed'`). בלי `ANTHROPIC_API_KEY` הקיבוץ לא רץ בכלל, והכתבות מוצגות לבד.
+
+**יומן:** כל החלטה נשמרת ב-`cluster_log` (`join` / `new` / `rejected`, מה המודל ענה ולמה). לבדיקה:
+
+```sql
+SELECT l.decision, l.reason, i.title_orig FROM cluster_log l JOIN items i ON i.id = l.item_id ORDER BY l.id DESC LIMIT 50;
+```
+
+**תקרת עלות:** `DAILY_TOKEN_CAP` (3 מיליון טוקנים ביום UTC, ב-`pipeline.ts`). מעליה הקיבוץ מושהה עד מחר, והפיד ממשיך כרגיל.
 
 כשל של מקור: `fail_count` עולה ו-`last_error` נשמר. השאר ממשיכים כרגיל.
 
@@ -75,7 +97,7 @@ npm run build && npx wrangler pages dev dist --persist-to .wrangler/state
 - Settings → Bindings → D1 database: `DB` → `boti-news`.
 
 **Worker (`boti-news-fetcher`):** Settings → Build → Connect repository → `Boti-News`, root directory `workers/fetcher`, deploy command `npx wrangler deploy`.
-- Secret (משלב 4): `ANTHROPIC_API_KEY` (Settings → Variables and Secrets, או `npx wrangler secret put ANTHROPIC_API_KEY`).
+- Secret (לקיבוץ ולתרגום): `ANTHROPIC_API_KEY` (Settings → Variables and Secrets, או `npx wrangler secret put ANTHROPIC_API_KEY`).
 
 ## שלבים
 
@@ -83,5 +105,5 @@ npm run build && npx wrangler pages dev dist --persist-to .wrangler/state
 - [x] 2. Worker: משיכה ופענוח
 - [x] 3. מסך הפיד
 - [ ] 4. תרגום (claude-haiku-5-5)
-- [ ] 5. קיבוץ
+- [x] 5. קיבוץ (פעיל ברגע שיש `ANTHROPIC_API_KEY`)
 - [ ] 6. דף סטטוס ותקרת עלות

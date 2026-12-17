@@ -1,17 +1,20 @@
 // boti-news-fetcher: a separate Worker (Cloudflare Pages has no cron). Runs every 15 minutes,
-// fetches the feeds listed in the D1 "sources" table and stores new items for the site.
+// fetches the feeds listed in the D1 "sources" table, stores new items and clusters them.
+import { makeJsonCall } from './ai';
 import { run } from './pipeline';
 
 interface Env {
   DB: D1Database;
-  ANTHROPIC_API_KEY?: string; // used from step 4 (translation)
+  ANTHROPIC_API_KEY?: string; // secret; without it the site works with every article on its own
+  ANTHROPIC_BASE_URL?: string; // local testing only (a mock API)
 }
 
 export default {
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    const ai = env.ANTHROPIC_API_KEY ? makeJsonCall(env.ANTHROPIC_API_KEY, env.ANTHROPIC_BASE_URL) : null;
     ctx.waitUntil(
-      run(env.DB).then((out) => {
-        console.log(JSON.stringify({ run: new Date().toISOString(), sources: out }));
+      run(env.DB, Date.now(), fetch, ai).then((out) => {
+        console.log(JSON.stringify({ run: new Date().toISOString(), ...out }));
       }),
     );
   },
