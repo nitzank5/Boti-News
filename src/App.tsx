@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { TOPICS, isTopic, type TopicFilter } from '../shared/topics';
 import type { FeedCard } from '../shared/types';
 import Card from './components/Card';
+import { InstallHint, OfflineNotice } from './components/Notices';
 import { fetchFeed } from './lib/api';
 import { relativeTime } from './lib/format';
 import { FONT_STEPS, applyFontStep, getFontStep } from './lib/look';
@@ -212,6 +213,9 @@ export default function App() {
           </button>
         </div>
       )}
+
+      <InstallHint />
+      <OfflineNotice />
 
       <main className="flex flex-col gap-2.5 px-3">
         {error && !state && <p className="p-6 text-center text-sm text-red-600">{error}</p>}
