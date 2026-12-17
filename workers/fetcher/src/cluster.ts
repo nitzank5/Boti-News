@@ -66,11 +66,18 @@ export const SYSTEM = `You group news articles that report the same specific eve
 
 For each NEW article, decide one of:
 - join an EXISTING cluster: answer with that cluster's id exactly, or
-- start a new group: answer "new:<short label>". Give the same label to NEW articles that report the same event as each other.
+- start a new group: answer "new:<short label>". NEW articles that report the same event as each other get the SAME label.
 
-Rules:
-- Join only when both report the same specific event: the same actors, the same action, the same occasion. Sharing a topic, a person, a company or a place is not enough. "Bank of Israel cut the interest rate" and "inflation forecast for 2027" stay separate. A follow-up with a new development (a reaction, a ruling, the next day's vote) is a separate event, unless it is just another outlet's report of the same development.
-- When in doubt, start a new group. A duplicate card is better than an article hidden inside the wrong group.
+Work in two passes:
+1. Compare the NEW articles with each other. Outlets often publish the same story within hours of each other, so look for pairs from different sources about the same incident. Give each such set one shared label.
+2. For each set (or single article), check whether an EXISTING cluster already covers that event. If so, join it.
+
+What counts as the same event:
+- The same incident, decision, ruling, announcement or report, even when the outlets word it differently, stress different details, quote different people or give different figures. A court ordering Hezbollah to pay damages to the Majdal Shams victims is one event whether one outlet says 218 million shekels and another 195 million. A daycare owner charged with abusing toddlers is one event whether one headline leads with the charges and another with how she lured the children.
+- Not the same event: sharing only a topic, a person, a company or a place. "Bank of Israel cut the interest rate" and "inflation forecast for 2027" stay separate. A later development (a reaction, a ruling, a vote, an interview with someone involved) is a separate event, unless it is just another outlet's report of that same development. An opinion column or analysis piece stays on its own.
+- If you genuinely cannot tell whether two articles describe the same incident, keep them separate.
+
+Hard rules:
 - Never put an article into a cluster that already lists the article's own source, and never give two NEW articles from the same source the same new: label.
 - Articles may be in Hebrew or English. Compare meaning, not wording.
 - Return exactly one assignment for every NEW article, with its id exactly as given. reason: at most 12 words, in English.`;
