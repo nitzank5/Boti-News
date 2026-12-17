@@ -280,8 +280,9 @@ export async function clusterPending(db: D1Database, ai: JsonCall, now: number, 
         tokensIn = e.tokensIn;
         tokensOut = e.tokensOut;
       }
-      // Every article stays on its own; retry next run, up to MAX_ATTEMPTS.
-      await db
+      // Every article stays on its own meanwhile. Account / network errors (no credit, overload) don't use up
+      // an attempt; a bad answer does, up to MAX_ATTEMPTS, then the articles stay alone for good.
+      if (!(e instanceof AiError) || e.countsAsAttempt) await db
         .prepare(
           `UPDATE items SET cl_attempts = cl_attempts + 1,
              cl_status = CASE WHEN cl_attempts + 1 >= ? THEN 'failed' ELSE 'pending' END

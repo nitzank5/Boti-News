@@ -68,3 +68,23 @@ describe('buildPrompt', () => {
     expect(s).toContain('[a] source: ynet | title a — snippet');
   });
 });
+
+describe('clusterPending error handling', () => {
+  it('account errors (e.g. no credit) do not use up attempts', async () => {
+    const { clusterPending } = await import('../workers/fetcher/src/cluster');
+    const { AiError } = await import('../workers/fetcher/src/ai');
+    const runs: string[] = [];
+    const stmt = (sql: string) => ({
+      bind: () => stmt(sql),
+      run: async () => (runs.push(sql), {}),
+      all: async () => ({ results: /cl_status = 'pending' AND i.topic = \? AND/.test(sql) ? [item('a', 'ynet', 1)] : [] }),
+    });
+    const db = { prepare: stmt } as unknown as D1Database;
+    const ai = async () => {
+      throw new AiError('API credit balance is too low', 0, 0, false);
+    };
+    const out = await clusterPending(db, ai as never, T, 1000);
+    expect(out[0].error).toMatch(/credit/);
+    expect(runs.some((s) => s.includes('cl_attempts = cl_attempts + 1'))).toBe(false);
+  });
+});

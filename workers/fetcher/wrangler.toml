@@ -6,6 +6,8 @@ name = "boti-news-fetcher"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 workers_dev = true
+# Keep variables set in the dashboard on deploy (a plain-text ANTHROPIC_API_KEY would otherwise be wiped).
+keep_vars = true
 
 [triggers]
 crons = ["*/15 * * * *"]

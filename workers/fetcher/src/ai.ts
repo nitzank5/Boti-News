@@ -11,7 +11,13 @@ export interface AiResult<T> {
 
 /** An AI call that failed. Carries the tokens it still cost, so they are counted toward the daily cap. */
 export class AiError extends Error {
-  constructor(message: string, readonly tokensIn = 0, readonly tokensOut = 0) {
+  constructor(
+    message: string,
+    readonly tokensIn = 0,
+    readonly tokensOut = 0,
+    /** false for account / network problems (no credit, bad key, overload): retrying the same articles later is fine. */
+    readonly countsAsAttempt = true,
+  ) {
     super(message);
   }
 }
@@ -31,8 +37,8 @@ export function makeJsonCall(apiKey: string, baseURL?: string): JsonCall {
         output_config: { effort: 'low', format: { type: 'json_schema', schema } },
       });
     } catch (e) {
-      if (e instanceof Anthropic.APIError) throw new AiError(`API ${e.status ?? ''} ${e.message}`.slice(0, 300));
-      throw new AiError(String(e instanceof Error ? e.message : e).slice(0, 300));
+      if (e instanceof Anthropic.APIError) throw new AiError(`API ${e.message}`.slice(0, 300), 0, 0, false);
+      throw new AiError(String(e instanceof Error ? e.message : e).slice(0, 300), 0, 0, false);
     }
     const u = msg.usage;
     const tokensIn = u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
