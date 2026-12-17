@@ -36,7 +36,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
               sum(ai_tokens_in) AS tin, sum(ai_tokens_out) AS tout
        FROM fetch_log WHERE task != 'fetch' AND run_at >= ? GROUP BY day ORDER BY day DESC`,
     ).bind(weekStart),
-    db.prepare(`SELECT run_at, source_id, error FROM fetch_log WHERE task != 'fetch' AND error IS NOT NULL ORDER BY id DESC LIMIT 1`),
+    db.prepare(`SELECT run_at, source_id, error FROM fetch_log f WHERE task != 'fetch' AND error IS NOT NULL
+         AND run_at > coalesce((SELECT max(run_at) FROM fetch_log WHERE task != 'fetch' AND error IS NULL AND source_id = f.source_id), 0)
+       ORDER BY id DESC LIMIT 1`),
     db.prepare('SELECT cl_status, count(*) AS n FROM items GROUP BY cl_status'),
     db.prepare('SELECT count(*) AS n FROM clusters WHERE size > 1 AND last_seen >= ?').bind(now - DAY),
     db.prepare(
