@@ -88,3 +88,21 @@ describe('clusterPending error handling', () => {
     expect(runs.some((s) => s.includes('cl_attempts = cl_attempts + 1'))).toBe(false);
   });
 });
+
+describe('opinion pieces', () => {
+  it('never join a cluster, and their kind is recorded', () => {
+    const p = planClusters(
+      [item('a', 'ynet', 1), item('b', 'walla', 2)],
+      [cand('c_x', ['globes'])],
+      [
+        { item_id: 'a', kind: 'opinion', cluster: 'c_x', reason: '' },
+        { item_id: 'b', kind: 'news', cluster: 'c_x', reason: 'same event' },
+      ],
+    );
+    expect(p.moves).toEqual([{ itemId: 'b', from: 'c_b', to: 'c_x' }]);
+    expect(p.kinds).toEqual([
+      { itemId: 'a', kind: 'opinion' },
+      { itemId: 'b', kind: 'news' },
+    ]);
+  });
+});

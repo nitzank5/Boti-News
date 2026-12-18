@@ -12,7 +12,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const topic = q.get('topic');
   if (topic && topic !== 'all' && !isTopic(topic)) return json({ error: 'bad topic' }, 400);
 
-  const where: string[] = [];
+  const where: string[] = ["(i.kind IS NULL OR i.kind != 'opinion')"];
   const args: unknown[] = [];
   if (topic && topic !== 'all') {
     where.push('c.topic = ?');
@@ -27,7 +27,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     await env.DB.prepare(
       `SELECT c.id AS cluster_id, c.last_seen, c.size, ${ITEM_COLUMNS}
        FROM clusters c JOIN items i ON i.id = c.lead_item_id JOIN sources s ON s.id = i.source_id
-       ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
+       WHERE ${where.join(' AND ')}
        ORDER BY c.last_seen DESC, c.id DESC LIMIT ?`,
     )
       .bind(...args, PAGE + 1)

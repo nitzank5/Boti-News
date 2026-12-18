@@ -85,3 +85,19 @@ export interface StatusResponse {
     decisions: ClusterDecision[]; // recent joins and rejections
   };
 }
+
+export interface AdminSource {
+  id: string;
+  name: string;
+  topic: string;
+  feedUrl: string;
+  lang: string;
+  refreshMin: number;
+  enabled: boolean;
+  lastOkAt: number | null;
+  lastError: string | null;
+  failCount: number;
+  perDay: number; // articles per day, last 7 days
+  dupShare: number; // 0..1: articles hidden inside another source's group
+  opinionShare: number; // 0..1: articles tagged as opinion (hidden)
+}

@@ -4,6 +4,8 @@ import type { Topic } from '../../shared/topics';
 
 export interface Env {
   DB?: D1Database;
+  ACCESS_TEAM_DOMAIN?: string;
+  ACCESS_AUD?: string;
 }
 
 export const json = (body: unknown, status = 200, maxAge = 0) =>

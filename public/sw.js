@@ -66,6 +66,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
+  if (url.pathname.startsWith('/sources') || url.pathname.startsWith('/api/admin')) return; // behind Access login: never cache
   if (req.mode === 'navigate') {
     e.respondWith(networkFirst(req, SHELL, url.pathname === '/status' ? '/status' : '/'));
   } else if (/^\/(assets|fonts|icons)\//.test(url.pathname)) {

@@ -49,9 +49,10 @@ export default function Status() {
     <div className="mx-auto min-h-dvh max-w-2xl pb-10">
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-[#f2f3f5]/95 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur dark:border-slate-800 dark:bg-[#0b0c0f]/95">
         <h1 className="text-lg font-bold">סטטוס</h1>
-        <a href="/" className="text-sm text-blue-600 dark:text-blue-400">
-          חזרה לפיד ←
-        </a>
+        <nav className="flex gap-4 text-sm text-blue-600 dark:text-blue-400">
+          <a href="/sources">ניהול מקורות</a>
+          <a href="/">חזרה לפיד ←</a>
+        </nav>
       </header>
 
       {error && <p className="p-4 text-sm text-red-600">לא הצלחנו לטעון: {error}</p>}

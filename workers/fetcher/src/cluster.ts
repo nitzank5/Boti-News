@@ -37,6 +37,7 @@ export interface Candidate {
 
 export interface Assignment {
   item_id: string;
+  kind?: 'news' | 'opinion';
   cluster: string; // an existing cluster id, or "new:<label>"
   reason: string;
 }
@@ -50,10 +51,11 @@ export const ASSIGNMENTS_SCHEMA = {
         type: 'object',
         properties: {
           item_id: { type: 'string' },
+          kind: { type: 'string', enum: ['news', 'opinion'] },
           cluster: { type: 'string' },
           reason: { type: 'string' },
         },
-        required: ['item_id', 'cluster', 'reason'],
+        required: ['item_id', 'kind', 'cluster', 'reason'],
         additionalProperties: false,
       },
     },
@@ -76,6 +78,11 @@ What counts as the same event:
 - The same incident, decision, ruling, announcement or report, even when the outlets word it differently, stress different details, quote different people or give different figures. A court ordering Hezbollah to pay damages to the Majdal Shams victims is one event whether one outlet says 218 million shekels and another 195 million. A daycare owner charged with abusing toddlers is one event whether one headline leads with the charges and another with how she lured the children.
 - Not the same event: sharing only a topic, a person, a company or a place. "Bank of Israel cut the interest rate" and "inflation forecast for 2027" stay separate. A later development (a reaction, a ruling, a vote, an interview with someone involved) is a separate event, unless it is just another outlet's report of that same development. An opinion column or analysis piece stays on its own.
 - If you genuinely cannot tell whether two articles describe the same incident, keep them separate.
+
+Kind: for every NEW article also give kind:
+- "opinion": an opinion column, op-ed, personal essay or commentary whose point is the writer's view (often a short rhetorical title, or the writer's name after "|"). Analysis that mainly argues a position is opinion too.
+- "news": everything else, including reports, interviews, explainers and live updates.
+An opinion article always starts its own new: group and never joins a cluster.
 
 Hard rules:
 - Never put an article into a cluster that already lists the article's own source, and never give two NEW articles from the same source the same new: label.
@@ -109,6 +116,7 @@ export interface Decision {
 
 export interface Plan {
   moves: { itemId: string; from: string; to: string }[];
+  kinds: { itemId: string; kind: 'news' | 'opinion' }[];
   decisions: Decision[];
 }
 
@@ -132,7 +140,7 @@ export function planClusters(items: PendingItem[], candidates: Candidate[], assi
   const groups = new Map<string, PendingItem[]>();
   for (const i of ordered) {
     const a = byItem.get(i.id);
-    const target = a?.cluster.trim() ?? '';
+    const target = a?.kind === 'opinion' ? `new:opinion-${i.id}` : (a?.cluster.trim() ?? '');
     const reason = oneLine(a?.reason ?? '').slice(0, 200);
     if (target.startsWith('new:')) {
       const label = target.slice(4).trim().toLowerCase() || i.id;
@@ -170,7 +178,12 @@ export function planClusters(items: PendingItem[], candidates: Candidate[], assi
       decisions.push({ itemId: i.id, clusterId: host.cluster_id, decision: 'join', asked: `new:${label}`, reason: oneLine(byItem.get(i.id)?.reason ?? '').slice(0, 200) });
     }
   }
-  return { moves, decisions };
+  const kinds: Plan['kinds'] = [];
+  for (const i of ordered) {
+    const k = byItem.get(i.id)?.kind;
+    if (k === 'news' || k === 'opinion') kinds.push({ itemId: i.id, kind: k });
+  }
+  return { moves, kinds, decisions };
 }
 
 async function loadPending(db: D1Database, topic: string, now: number): Promise<PendingItem[]> {
@@ -222,6 +235,7 @@ async function applyPlan(db: D1Database, items: PendingItem[], plan: Plan, now: 
   const stmts: D1PreparedStatement[] = [];
   for (const m of plan.moves) stmts.push(db.prepare('UPDATE items SET cluster_id = ? WHERE id = ?').bind(m.to, m.itemId));
   for (const i of items) stmts.push(db.prepare("UPDATE items SET cl_status = 'done', cl_attempts = cl_attempts + 1 WHERE id = ?").bind(i.id));
+  for (const k of plan.kinds) stmts.push(db.prepare('UPDATE items SET kind = ? WHERE id = ?').bind(k.kind, k.itemId));
   const touched = [...new Set(plan.moves.flatMap((m) => [m.from, m.to]))];
   if (touched.length) {
     const ph = touched.map(() => '?').join(',');
