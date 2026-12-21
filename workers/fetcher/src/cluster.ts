@@ -38,6 +38,7 @@ export interface Candidate {
 export interface Assignment {
   item_id: string;
   kind?: 'news' | 'opinion';
+  importance?: number;
   cluster: string; // an existing cluster id, or "new:<label>"
   reason: string;
 }
@@ -52,10 +53,11 @@ export const ASSIGNMENTS_SCHEMA = {
         properties: {
           item_id: { type: 'string' },
           kind: { type: 'string', enum: ['news', 'opinion'] },
+          importance: { type: 'integer', enum: [1, 2, 3, 4, 5] },
           cluster: { type: 'string' },
           reason: { type: 'string' },
         },
-        required: ['item_id', 'kind', 'cluster', 'reason'],
+        required: ['item_id', 'kind', 'importance', 'cluster', 'reason'],
         additionalProperties: false,
       },
     },
@@ -83,6 +85,14 @@ Kind: for every NEW article also give kind:
 - "opinion": an opinion column, op-ed, personal essay or commentary whose point is the writer's view (often a short rhetorical title, or the writer's name after "|"). Analysis that mainly argues a position is opinion too.
 - "news": everything else, including reports, interviews, explainers and live updates.
 An opinion article always starts its own new: group and never joins a cluster.
+
+Importance: for every NEW article also give importance 1-5: how much the event matters to a reader in Israel who wants to know what is happening, regardless of how dramatic the headline is.
+- 5: a major event: war or major security escalation, mass casualties, the government falls or a historic national decision, a market crash or a central-bank shock, a breakthrough that changes an entire industry.
+- 4: significant news: a meaningful government, court or Knesset decision; a serious security incident; a big economic move (interest rates, major deal or layoffs at a leading company); a major AI or tech launch from a leading company.
+- 3: noteworthy but routine: day-to-day politics, a notable crime or accident, company results, an ordinary product launch.
+- 2: minor: local stories, niche industry items, consumer tips, follow-ups that add little.
+- 1: trivia: viral videos, celebrity, curiosities, promotional or evergreen pieces.
+Rate the event, not the writing. Opinion pieces get the importance of the issue they discuss, but they are hidden anyway.
 
 Hard rules:
 - Never put an article into a cluster that already lists the article's own source, and never give two NEW articles from the same source the same new: label.
@@ -116,7 +126,7 @@ export interface Decision {
 
 export interface Plan {
   moves: { itemId: string; from: string; to: string }[];
-  kinds: { itemId: string; kind: 'news' | 'opinion' }[];
+  tags: { itemId: string; kind: 'news' | 'opinion' | null; importance: number | null }[];
   decisions: Decision[];
 }
 
@@ -178,12 +188,14 @@ export function planClusters(items: PendingItem[], candidates: Candidate[], assi
       decisions.push({ itemId: i.id, clusterId: host.cluster_id, decision: 'join', asked: `new:${label}`, reason: oneLine(byItem.get(i.id)?.reason ?? '').slice(0, 200) });
     }
   }
-  const kinds: Plan['kinds'] = [];
+  const tags: Plan['tags'] = [];
   for (const i of ordered) {
-    const k = byItem.get(i.id)?.kind;
-    if (k === 'news' || k === 'opinion') kinds.push({ itemId: i.id, kind: k });
+    const a = byItem.get(i.id);
+    const kind = a?.kind === 'news' || a?.kind === 'opinion' ? a.kind : null;
+    const imp = Number.isInteger(a?.importance) && a!.importance! >= 1 && a!.importance! <= 5 ? a!.importance! : null;
+    if (kind || imp) tags.push({ itemId: i.id, kind, importance: imp });
   }
-  return { moves, kinds, decisions };
+  return { moves, tags, decisions };
 }
 
 async function loadPending(db: D1Database, topic: string, now: number): Promise<PendingItem[]> {
@@ -235,7 +247,8 @@ async function applyPlan(db: D1Database, items: PendingItem[], plan: Plan, now: 
   const stmts: D1PreparedStatement[] = [];
   for (const m of plan.moves) stmts.push(db.prepare('UPDATE items SET cluster_id = ? WHERE id = ?').bind(m.to, m.itemId));
   for (const i of items) stmts.push(db.prepare("UPDATE items SET cl_status = 'done', cl_attempts = cl_attempts + 1 WHERE id = ?").bind(i.id));
-  for (const k of plan.kinds) stmts.push(db.prepare('UPDATE items SET kind = ? WHERE id = ?').bind(k.kind, k.itemId));
+  for (const t of plan.tags)
+    stmts.push(db.prepare('UPDATE items SET kind = coalesce(?, kind), importance = coalesce(?, importance) WHERE id = ?').bind(t.kind, t.importance, t.itemId));
   const touched = [...new Set(plan.moves.flatMap((m) => [m.from, m.to]))];
   if (touched.length) {
     const ph = touched.map(() => '?').join(',');

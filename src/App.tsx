@@ -28,6 +28,8 @@ interface TabState {
   cards: FeedCard[];
   cursor: string | null;
   pending: FeedCard[]; // newer cards found by the background refresh, shown after a tap
+  top: FeedCard[]; // "החשוב עכשיו"
+  nextTop: FeedCard[] | null; // a refreshed top list, applied when the reader is at the top of the page
   loadedAt: number;
 }
 
@@ -48,7 +50,7 @@ export default function App() {
     try {
       const r = await fetchFeed(t);
       setError(null);
-      setTab(t, () => ({ cards: r.cards, cursor: r.nextCursor, pending: [], loadedAt: Date.now() }));
+      setTab(t, () => ({ cards: r.cards, cursor: r.nextCursor, pending: [], top: r.top ?? [], nextTop: null, loadedAt: Date.now() }));
     } catch {
       setError('לא הצלחנו לטעון את הפיד. נסו לרענן.');
     }
@@ -61,10 +63,13 @@ export default function App() {
       setTabs((all) => {
         const s = all[t];
         if (!s) return all;
-        const top = s.cards[0]?.lastSeen ?? 0;
+        const newest = s.cards[0]?.lastSeen ?? 0;
         const shown = new Set(s.cards.map((c) => c.clusterId));
-        const pending = r.cards.filter((c) => c.lastSeen > top && !shown.has(c.clusterId));
-        return { ...all, [t]: { ...s, pending, loadedAt: Date.now() } };
+        const pending = r.cards.filter((c) => c.lastSeen > newest && !shown.has(c.clusterId));
+        // Don't reshuffle the top section under the reader's thumb: swap it only while they're at the top.
+        const atTop = scrollY < 120;
+        const top = r.top ?? s.top;
+        return { ...all, [t]: { ...s, pending, top: atTop ? top : s.top, nextTop: atTop ? null : top, loadedAt: Date.now() } };
       });
     } catch {
       /* keep what we have */
@@ -136,7 +141,13 @@ export default function App() {
     setTab(topic, (s) => {
       const base = s!;
       const ids = new Set(base.pending.map((c) => c.clusterId));
-      return { ...base, cards: [...base.pending, ...base.cards.filter((c) => !ids.has(c.clusterId))], pending: [] };
+      return {
+        ...base,
+        cards: [...base.pending, ...base.cards.filter((c) => !ids.has(c.clusterId))],
+        pending: [],
+        top: base.nextTop ?? base.top,
+        nextTop: null,
+      };
     });
     scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -152,8 +163,12 @@ export default function App() {
     scrollTo({ top: 0 });
   };
 
-  const heroIdx = state ? pickHero(state.cards) : -1;
-  const ordered = state ? (heroIdx > 0 ? [state.cards[heroIdx]!, ...state.cards.filter((_, i) => i !== heroIdx)] : state.cards) : [];
+  const top = state?.top ?? [];
+  const topIds = new Set(top.map((c) => c.clusterId));
+  const rest = state ? state.cards.filter((c) => !topIds.has(c.clusterId)) : [];
+  // With a top section its first story is the hero; without one (quiet hours), fall back to the old pick.
+  const heroIdx = top.length || !state ? -1 : pickHero(rest);
+  const ordered = heroIdx > 0 ? [rest[heroIdx]!, ...rest.filter((_, i) => i !== heroIdx)] : rest;
   const cycleFont = () => {
     const next = (fontStep + 1) % FONT_STEPS.length;
     setFontStep(next);
@@ -221,6 +236,20 @@ export default function App() {
         {error && !state && <p className="p-6 text-center text-sm text-red-600">{error}</p>}
         {!state && !error && <p className="p-6 text-center text-sm text-gray-500">טוען…</p>}
         {state && state.cards.length === 0 && <p className="p-6 text-center text-sm text-gray-500">אין עדיין כתבות בטאב הזה.</p>}
+        {top.length > 0 && (
+          <>
+            <h2 className="px-1 pt-1 text-[0.95rem] font-extrabold">החשוב עכשיו</h2>
+            {top.map((c, i) => (
+              <Card key={c.clusterId} card={c} now={now} hero={i === 0} showTopic={topic === 'all'} />
+            ))}
+            {ordered.length > 0 && (
+              <h2 className="flex items-center gap-3 px-1 pt-4 text-[0.85rem] font-bold text-gray-500 dark:text-gray-400">
+                כל השאר · לפי זמן
+                <span className="h-px flex-1 bg-gray-300 dark:bg-gray-700" />
+              </h2>
+            )}
+          </>
+        )}
         {ordered.map((c, i) => (
           <Card key={c.clusterId} card={c} now={now} hero={i === 0 && heroIdx >= 0} showTopic={topic === 'all'} />
         ))}

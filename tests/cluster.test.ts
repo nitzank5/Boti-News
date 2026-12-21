@@ -95,14 +95,14 @@ describe('opinion pieces', () => {
       [item('a', 'ynet', 1), item('b', 'walla', 2)],
       [cand('c_x', ['globes'])],
       [
-        { item_id: 'a', kind: 'opinion', cluster: 'c_x', reason: '' },
-        { item_id: 'b', kind: 'news', cluster: 'c_x', reason: 'same event' },
+        { item_id: 'a', kind: 'opinion', importance: 3, cluster: 'c_x', reason: '' },
+        { item_id: 'b', kind: 'news', importance: 9, cluster: 'c_x', reason: 'same event' },
       ],
     );
     expect(p.moves).toEqual([{ itemId: 'b', from: 'c_b', to: 'c_x' }]);
-    expect(p.kinds).toEqual([
-      { itemId: 'a', kind: 'opinion' },
-      { itemId: 'b', kind: 'news' },
+    expect(p.tags).toEqual([
+      { itemId: 'a', kind: 'opinion', importance: 3 },
+      { itemId: 'b', kind: 'news', importance: null }, // out of range: ignored
     ]);
   });
 });

@@ -26,6 +26,7 @@ export interface FeedCard {
 export interface FeedResponse {
   cards: FeedCard[];
   nextCursor: string | null;
+  top?: FeedCard[]; // first page only: the stories that lead the tab
 }
 
 export interface ClusterResponse {
