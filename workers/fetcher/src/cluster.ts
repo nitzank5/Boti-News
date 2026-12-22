@@ -82,7 +82,7 @@ What counts as the same event:
 - If you genuinely cannot tell whether two articles describe the same incident, keep them separate.
 
 Kind: for every NEW article also give kind:
-- "opinion": an opinion column, op-ed, personal essay or commentary whose point is the writer's view (often a short rhetorical title, or the writer's name after "|"). Analysis that mainly argues a position is opinion too.
+- "opinion": an opinion column, op-ed, personal essay or commentary whose point is the writer's view (often a short rhetorical or poetic title of two to four words with no news in it, or the writer's name after "|" or "/"). Analysis that mainly argues a position is opinion too.
 - "news": everything else, including reports, interviews, explainers and live updates.
 An opinion article always starts its own new: group and never joins a cluster.
 
@@ -93,6 +93,7 @@ Importance: for every NEW article also give importance 1-5: how much the event m
 - 2: minor: local stories, niche industry items, consumer tips, follow-ups that add little.
 - 1: trivia: viral videos, celebrity, curiosities, promotional or evergreen pieces.
 Rate the event, not the writing. Opinion pieces get the importance of the issue they discuss, but they are hidden anyway.
+Recurring updates are 2 unless something exceptional happened: daily market wraps (Asia, Wall Street, Tel Aviv opening or closing, "מצב השווקים"), weather forecasts, traffic and road-closure maps, previews of scheduled events ("everything you need to know before..."). An exceptional market move (a broad drop or jump of 3% or more) is 4.
 
 Hard rules:
 - Never put an article into a cluster that already lists the article's own source, and never give two NEW articles from the same source the same new: label.
