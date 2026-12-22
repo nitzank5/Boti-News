@@ -45,6 +45,7 @@ export function isDue(s: Pick<SourceRow, 'refresh_min' | 'last_try_at'>, now: nu
 export async function toRows(source: SourceRow, parsed: ParsedItem[], now: number): Promise<NewItem[]> {
   const out = new Map<string, NewItem>();
   for (const p of parsed.slice(0, MAX_ITEMS_PER_FEED)) {
+    if (/youtube\.com\/shorts\//.test(p.url)) continue; // YouTube Shorts: not what a channel subscription is for
     const published = p.publishedAt == null ? now : Math.min(p.publishedAt, now);
     if (published < now - RETENTION_MS) continue;
     const id = await itemId(p.url);
@@ -86,10 +87,10 @@ export async function storeItems(db: D1Database, rows: NewItem[], now: number): 
     stmts.push(
       db
         .prepare(
-          `INSERT OR IGNORE INTO items (id, source_id, topic, url, lang, title_orig, snippet_orig, image_url, published_at, fetched_at, cluster_id, tr_status)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT OR IGNORE INTO items (id, source_id, topic, url, lang, title_orig, snippet_orig, image_url, published_at, fetched_at, cluster_id, tr_status, cl_status)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
-        .bind(r.id, r.source_id, r.topic, r.url, r.lang, r.title, r.snippet, r.image, r.published_at, now, clusterId, r.lang === 'en' ? 'pending' : 'none'),
+        .bind(r.id, r.source_id, r.topic, r.url, r.lang, r.title, r.snippet, r.image, r.published_at, now, clusterId, r.lang === 'en' ? 'pending' : 'none', r.topic === 'videos' ? 'skipped' : 'pending'),
       db
         .prepare(`INSERT OR IGNORE INTO clusters (id, topic, lead_item_id, size, first_seen, last_seen, method) VALUES (?, ?, ?, 1, ?, ?, 'url')`)
         .bind(clusterId, r.topic, r.id, r.published_at, r.published_at),

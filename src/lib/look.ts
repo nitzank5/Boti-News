@@ -6,6 +6,7 @@ export const TOPIC_TEXT: Record<Topic, string> = {
   economy: 'text-[#12a594] dark:text-[#0bd8b6]',
   tech: 'text-[#8e4ec6] dark:text-[#bf7af0]',
   cars: 'text-[#f76b15] dark:text-[#ff801f]',
+  videos: 'text-[#e5484d] dark:text-[#ff6369]',
 };
 
 /** Neutral per-source colors for the small initial circles (not brand colors). */

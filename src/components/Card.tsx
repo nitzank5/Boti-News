@@ -111,11 +111,69 @@ function Details({ card, now }: { card: FeedCard; now: number }) {
   );
 }
 
+function VideoCard({ card, now, showTopic }: { card: FeedCard; now: number; showTopic: boolean }) {
+  const { lead } = card;
+  const [open, setOpen] = useState(false);
+  const img = useImage(lead);
+  return (
+    <article className={CARD}>
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="block w-full text-start">
+        {img.src && (
+          <div className="relative">
+            {/* hqdefault is 4:3 with black bars: a 16:9 crop shows just the frame */}
+            <img src={img.src} onError={img.onError} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="aspect-video w-full bg-gray-900 object-cover" />
+            <span className="absolute inset-0 grid place-items-center" aria-hidden>
+              <span className="grid size-14 place-items-center rounded-full bg-black/60 text-white backdrop-blur-sm">
+                <svg viewBox="0 0 24 24" className="ms-1 size-7" fill="currentColor">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </span>
+            </span>
+          </div>
+        )}
+        <div className="p-3.5">
+          {showTopic && <Tag card={card} />}
+          <h2 dir="auto" className={`mt-1 text-[1.03rem] leading-snug font-bold ${open ? '' : 'line-clamp-3'}`}>
+            {lead.title}
+          </h2>
+          <div className="mt-2 flex items-center gap-2 text-[0.8rem] text-gray-500 dark:text-gray-400">
+            <Avatars sources={[lead.source]} ring="border-white dark:border-[#17191e]" />
+            <span className="font-medium">{lead.source}</span>
+            <time dateTime={new Date(lead.publishedAt).toISOString()}>{relativeTime(lead.publishedAt, now)}</time>
+          </div>
+        </div>
+      </button>
+      {open && (
+        <div className="px-4 pb-4">
+          {lead.snippet && (
+            <p dir="auto" className="mb-3 line-clamp-6 text-[0.95rem] leading-relaxed whitespace-pre-line text-gray-700 dark:text-gray-300">
+              {lead.snippet}
+            </p>
+          )}
+          <a
+            href={lead.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#e5484d] px-4 py-2 text-sm font-medium text-white active:opacity-80"
+          >
+            <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden>
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            לצפייה ב-YouTube
+          </a>
+        </div>
+      )}
+    </article>
+  );
+}
+
 const CARD = 'overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgba(0,0,0,.05)] dark:bg-[#17191e]';
 
 export default function Card({ card, now, hero, showTopic }: { card: FeedCard; now: number; hero?: boolean; showTopic: boolean }) {
   const [open, setOpen] = useState(false);
   const img = useImage(card.lead);
+
+  if (card.lead.topic === 'videos') return <VideoCard card={card} now={now} showTopic={showTopic} />;
 
   if (hero && img.src) {
     return (

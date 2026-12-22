@@ -6,6 +6,7 @@ import { RECOMPUTE_CLUSTERS_SQL } from '../../../shared/clusters';
 import { isTopic } from '../../../shared/topics';
 import { safeHttpUrl } from '../../../shared/url';
 import type { AdminSource } from '../../../shared/types';
+import { channelIdFromPage, channelIdFromUrl, feedTitle, isYouTubeUrl, ytFeedUrl } from '../../../shared/youtube';
 import { fetchFeed } from '../../../workers/fetcher/src/fetch';
 import { json, noDb, type Env } from '../../_lib/db';
 
@@ -42,12 +43,38 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
   return json({ sources });
 };
 
-async function preview(url: string) {
-  const res = await fetchFeed(url, null, null);
+/** A YouTube channel link (@handle, /channel/…, /c/…) -> its feed URL. Other URLs pass through. */
+async function resolveFeedUrl(url: string): Promise<{ url: string; youtube: boolean } | { error: string }> {
+  if (!isYouTubeUrl(url)) return { url, youtube: false };
+  let id = channelIdFromUrl(url);
+  if (!id) {
+    const page = await fetch(url, { headers: { 'Accept-Language': 'en' }, signal: AbortSignal.timeout(10_000) }).catch(() => null);
+    id = page?.ok ? channelIdFromPage(await page.text()) : null;
+  }
+  if (!id) return { error: 'לא הצלחתי למצוא את הערוץ. נסו קישור בצורה youtube.com/channel/UC…' };
+  return { url: ytFeedUrl(id), youtube: true };
+}
+
+async function preview(raw: string) {
+  const r = await resolveFeedUrl(raw);
+  if ('error' in r) return { ok: false as const, error: r.error };
+  const res = await fetchFeed(r.url, null, null);
   if (res.kind !== 'ok') return { ok: false as const, error: res.kind === 'error' ? res.error : 'no content' };
-  const items = parseFeed(res.body);
+  let items: ReturnType<typeof parseFeed>;
+  try {
+    items = parseFeed(res.body);
+  } catch {
+    items = [];
+  }
   if (!items.length) return { ok: false as const, error: 'לא נמצאו כתבות. זה לא נראה כמו פיד RSS או Atom.' };
-  return { ok: true as const, count: items.length, titles: items.slice(0, 5).map((i) => i.title) };
+  return {
+    ok: true as const,
+    feedUrl: r.url,
+    youtube: r.youtube,
+    title: feedTitle(res.body),
+    count: items.length,
+    titles: items.slice(0, 5).map((i) => i.title),
+  };
 }
 
 const slug = (s: string) =>
@@ -71,16 +98,17 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       return json(await preview(url));
     }
     case 'add': {
-      const url = safeHttpUrl(str('feedUrl'));
+      const raw = safeHttpUrl(str('feedUrl'));
       const name = str('name').slice(0, 40);
       const topic = str('topic');
       const lang = str('lang') === 'en' ? 'en' : 'he';
       const refresh = Number(b.refreshMin);
-      if (!url || !name || !isTopic(topic) || !REFRESH.includes(refresh)) return json({ error: 'חסרים פרטים' }, 400);
+      if (!raw || !name || !isTopic(topic) || !REFRESH.includes(refresh)) return json({ error: 'חסרים פרטים' }, 400);
+      const p = await preview(raw);
+      if (!p.ok) return json({ error: p.error }, 422);
+      const url = p.feedUrl;
       const dupe = await db.prepare('SELECT name FROM sources WHERE feed_url = ?').bind(url).first<{ name: string }>();
       if (dupe) return json({ error: `הפיד כבר קיים (${dupe.name})` }, 409);
-      const p = await preview(url);
-      if (!p.ok) return json({ error: p.error }, 422);
       let id = `${slug(url)}`;
       if (await db.prepare('SELECT 1 FROM sources WHERE id = ?').bind(id).first()) id = `${id}-${Date.now().toString(36)}`;
       await db

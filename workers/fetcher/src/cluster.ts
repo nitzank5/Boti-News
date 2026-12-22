@@ -2,7 +2,7 @@
 // from the last 36 hours, or starts a new one. Code enforces the hard rules (no two articles from the
 // same source, at most 8 per cluster, only clusters that were offered). On any AI failure every
 // article simply stays on its own: the feed never waits for AI.
-import { TOPICS } from '../../../shared/topics';
+import { CLUSTERED_TOPICS } from '../../../shared/topics';
 import { AiError, type JsonCall } from './ai';
 
 export const CLUSTER_WINDOW_MS = 36 * 3600_000;
@@ -289,7 +289,7 @@ export interface ClusterOutcome {
 export async function clusterPending(db: D1Database, ai: JsonCall, now: number, budgetLeft: number): Promise<ClusterOutcome[]> {
   await db.prepare("UPDATE items SET cl_status = 'skipped' WHERE cl_status = 'pending' AND published_at < ?").bind(now - CLUSTER_WINDOW_MS).run();
   const out: ClusterOutcome[] = [];
-  for (const { id: topic } of TOPICS) {
+  for (const topic of CLUSTERED_TOPICS) {
     const items = await loadPending(db, topic, now);
     if (items.length === 0) continue;
     if (budgetLeft <= 0) {

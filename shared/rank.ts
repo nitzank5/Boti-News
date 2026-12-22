@@ -22,6 +22,7 @@ export const TOP_RULES: Record<string, { count: number; minImportance: number; m
   economy: { count: 4, minImportance: 3, minScore: 2.5 },
   tech: { count: 3, minImportance: 3, minScore: 2.5 },
   cars: { count: 2, minImportance: 2, minScore: 1.5 },
+  videos: { count: 0, minImportance: 6, minScore: Infinity }, // a channel's uploads are already a short, chosen list
 };
 
 export function pickTop<T extends RankInput>(stories: T[], tab: string, now: number): T[] {

@@ -69,7 +69,7 @@ function parseRssItem(block: string): ParsedItem {
 function parseAtomEntry(block: string): ParsedItem {
   const links = [...block.matchAll(/<link\b[^>]*>/gi)].map((m) => m[0]);
   const alt = links.find((l) => /rel\s*=\s*["']alternate["']/i.test(l)) ?? links.find((l) => !/rel\s*=/i.test(l));
-  const summary = tag(block, 'summary') ?? '';
+  const summary = tag(block, 'summary') ?? tag(block, 'media:description') ?? ''; // media:description: YouTube
   const content = tag(block, 'content') ?? '';
   return {
     title: toText(tag(block, 'title')),

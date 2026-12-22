@@ -72,3 +72,13 @@ describe('text', () => {
     expect(t.endsWith('…')).toBe(true);
   });
 });
+
+describe('YouTube channel feed', () => {
+  const items = parseFeed(readFileSync(new URL('./fixtures/youtube.xml', import.meta.url), 'utf8'));
+  it('reads videos with link, thumbnail and description', () => {
+    expect(items.length).toBe(15);
+    expect(items[0]!.url).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=/);
+    expect(items[0]!.image).toMatch(/ytimg\.com\/vi\/.+\/hqdefault\.jpg/);
+    expect(items[0]!.snippet.length).toBeGreaterThan(20);
+  });
+});

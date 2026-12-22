@@ -92,7 +92,7 @@ const Stat = ({ value, label, warn }: { value: string; label: string; warn?: boo
 function AddSource({ onAdded }: { onAdded: () => void }) {
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ name: '', topic: 'news', feedUrl: '', lang: 'he', refreshMin: 30 });
-  const [check, setCheck] = useState<{ count: number; titles: string[] } | null>(null);
+  const [check, setCheck] = useState<{ count: number; titles: string[]; youtube: boolean } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f, v: string | number) => {
@@ -112,9 +112,18 @@ function AddSource({ onAdded }: { onAdded: () => void }) {
   };
   const doCheck = () =>
     run(async () => {
-      const r = await api<{ ok: boolean; count?: number; titles?: string[]; error?: string }>({ action: 'preview', feedUrl: f.feedUrl });
+      const r = await api<{ ok: boolean; count?: number; titles?: string[]; title?: string | null; youtube?: boolean; error?: string }>({
+        action: 'preview',
+        feedUrl: f.feedUrl,
+      });
       if (!r.ok) throw new Error(r.error ?? 'הבדיקה נכשלה');
-      setCheck({ count: r.count!, titles: r.titles! });
+      setCheck({ count: r.count!, titles: r.titles!, youtube: !!r.youtube });
+      // A YouTube channel: fill in its name and the videos tab, check every 30 minutes.
+      setF((cur) => ({
+        ...cur,
+        name: cur.name || (r.title ?? '').slice(0, 40),
+        ...(r.youtube ? { topic: 'videos', refreshMin: 30 } : {}),
+      }));
     });
   const doAdd = () =>
     run(async () => {
@@ -136,8 +145,16 @@ function AddSource({ onAdded }: { onAdded: () => void }) {
     <div className="space-y-3 rounded-[18px] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,.05)] dark:bg-[#17191e]">
       <h2 className="font-bold">מקור חדש</h2>
       <label className="block text-sm">
-        כתובת הפיד (RSS / Atom)
-        <input dir="ltr" type="url" inputMode="url" value={f.feedUrl} onChange={(e) => set('feedUrl', e.target.value)} placeholder="https://…/rss" className={`${input} mt-1`} />
+        כתובת הפיד (RSS / Atom) או קישור לערוץ YouTube
+        <input
+          dir="ltr"
+          type="url"
+          inputMode="url"
+          value={f.feedUrl}
+          onChange={(e) => set('feedUrl', e.target.value)}
+          placeholder="https://…/rss  או  youtube.com/@ערוץ"
+          className={`${input} mt-1`}
+        />
       </label>
       <div className="grid grid-cols-2 gap-2">
         <label className="block text-sm">
@@ -174,7 +191,7 @@ function AddSource({ onAdded }: { onAdded: () => void }) {
       </div>
       {check && (
         <div className="rounded-xl bg-emerald-50 p-3 text-sm dark:bg-emerald-950">
-          <b>✓ נמצאו {check.count} כתבות.</b> לדוגמה:
+          <b>✓ {check.youtube ? `ערוץ YouTube: ${check.count} סרטונים אחרונים.` : `נמצאו ${check.count} כתבות.`}</b> לדוגמה:
           <ul className="mt-1 list-disc ps-5 text-xs">
             {check.titles.map((t) => (
               <li key={t} dir="auto">
