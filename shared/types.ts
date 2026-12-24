@@ -1,6 +1,12 @@
 import type { Topic } from './topics';
 
 /** One article as the site shows it. Title/snippet are already the Hebrew version when a translation exists. */
+/** Gemini's Hebrew summary of a YouTube video. */
+export interface VideoSummary {
+  text: string;
+  points: string[];
+}
+
 export interface FeedItem {
   id: string;
   url: string;
@@ -12,6 +18,8 @@ export interface FeedItem {
   publishedAt: number; // ms
   translated: boolean;
   lang: 'he' | 'en';
+  summary?: VideoSummary | null; // videos only
+  summaryPending?: boolean; // videos only: a summary is on its way
 }
 
 /** A cluster as one card: the lead article plus how many more sources covered the same event. */

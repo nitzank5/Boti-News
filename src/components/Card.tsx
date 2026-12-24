@@ -136,16 +136,36 @@ function VideoCard({ card, now, showTopic }: { card: FeedCard; now: number; show
           <h2 dir="auto" className={`mt-1 text-[1.03rem] leading-snug font-bold ${open ? '' : 'line-clamp-3'}`}>
             {lead.title}
           </h2>
+          {lead.summary && (
+            <p className={`mt-1.5 text-[0.95rem] leading-relaxed text-gray-700 dark:text-gray-300 ${open ? '' : 'line-clamp-3'}`}>
+              {lead.summary.text}
+            </p>
+          )}
           <div className="mt-2 flex items-center gap-2 text-[0.8rem] text-gray-500 dark:text-gray-400">
             <Avatars sources={[lead.source]} ring="border-white dark:border-[#17191e]" />
             <span className="font-medium">{lead.source}</span>
             <time dateTime={new Date(lead.publishedAt).toISOString()}>{relativeTime(lead.publishedAt, now)}</time>
+            {lead.summary ? (
+              <span className="ms-auto rounded-full bg-[#8e4ec6]/10 px-2 py-0.5 text-[0.72rem] font-medium text-[#8e4ec6] dark:text-[#bf7af0]">✨ סיכום AI</span>
+            ) : (
+              lead.summaryPending && <span className="ms-auto text-[0.72rem]">✨ סיכום בהכנה…</span>
+            )}
           </div>
         </div>
       </button>
       {open && (
         <div className="px-4 pb-4">
-          {lead.snippet && (
+          {lead.summary && lead.summary.points.length > 0 && (
+            <ul className="mb-3 space-y-1.5 text-[0.95rem] leading-relaxed">
+              {lead.summary.points.map((pt, i) => (
+                <li key={i} className="flex gap-2">
+                  <span className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-[#8e4ec6]" aria-hidden />
+                  <span>{pt}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {!lead.summary && lead.snippet && (
             <p dir="auto" className="mb-3 line-clamp-6 text-[0.95rem] leading-relaxed whitespace-pre-line text-gray-700 dark:text-gray-300">
               {lead.snippet}
             </p>

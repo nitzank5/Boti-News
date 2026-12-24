@@ -1,7 +1,7 @@
 # Boti News fetcher — a separate Worker (Cloudflare Pages has no scheduled jobs).
 # Deployed by Cloudflare from this folder ("Import a repository", root directory workers/fetcher,
 # deploy command "npx wrangler deploy"). The Worker name in Cloudflare must be exactly "boti-news-fetcher".
-# Secret (set in the dashboard or with `npx wrangler secret put ANTHROPIC_API_KEY`): ANTHROPIC_API_KEY.
+# Secrets (set in the dashboard or with `npx wrangler secret put <NAME>`): ANTHROPIC_API_KEY, GEMINI_API_KEY.
 name = "boti-news-fetcher"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"

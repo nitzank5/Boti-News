@@ -1,5 +1,5 @@
 // D1 "boti-news", bound as DB (wrangler.toml / Pages settings). The schema lives in migrations/.
-import type { FeedItem } from '../../shared/types';
+import type { FeedItem, VideoSummary } from '../../shared/types';
 import type { Topic } from '../../shared/topics';
 
 export interface Env {
@@ -25,10 +25,22 @@ export interface ItemRow {
   image_url: string | null;
   published_at: number;
   source_name: string;
+  summary: string | null;
+  sum_status: string | null;
 }
 
 export const ITEM_COLUMNS =
-  'i.id, i.url, i.topic, i.lang, i.title_orig, i.snippet_orig, i.title_he, i.snippet_he, i.image_url, i.published_at, s.name AS source_name';
+  'i.id, i.url, i.topic, i.lang, i.title_orig, i.snippet_orig, i.title_he, i.snippet_he, i.image_url, i.published_at, s.name AS source_name, i.summary, i.sum_status';
+
+function parseSummary(raw: string | null): VideoSummary | null {
+  if (!raw) return null;
+  try {
+    const o = JSON.parse(raw) as VideoSummary;
+    return typeof o.text === 'string' ? { text: o.text, points: Array.isArray(o.points) ? o.points : [] } : null;
+  } catch {
+    return null;
+  }
+}
 
 export function toFeedItem(r: ItemRow): FeedItem {
   const translated = !!r.title_he;
@@ -43,5 +55,6 @@ export function toFeedItem(r: ItemRow): FeedItem {
     publishedAt: r.published_at,
     translated,
     lang: r.lang === 'en' ? 'en' : 'he',
+    ...(r.topic === 'videos' ? { summary: parseSummary(r.summary), summaryPending: r.sum_status === 'pending' } : {}),
   };
 }

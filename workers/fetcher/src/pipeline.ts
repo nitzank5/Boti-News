@@ -6,6 +6,7 @@ import { DAILY_TOKEN_CAP } from '../../../shared/ai';
 import { fetchFeed } from './fetch';
 import type { JsonCall } from './ai';
 import { clusterPending, type ClusterOutcome } from './cluster';
+import { summarizePending, type Summarize, type SummaryOutcome } from './summarize';
 
 export const RETENTION_MS = 14 * 24 * 3600_000;
 const MAX_ITEMS_PER_FEED = 60;
@@ -87,10 +88,10 @@ export async function storeItems(db: D1Database, rows: NewItem[], now: number): 
     stmts.push(
       db
         .prepare(
-          `INSERT OR IGNORE INTO items (id, source_id, topic, url, lang, title_orig, snippet_orig, image_url, published_at, fetched_at, cluster_id, tr_status, cl_status)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT OR IGNORE INTO items (id, source_id, topic, url, lang, title_orig, snippet_orig, image_url, published_at, fetched_at, cluster_id, tr_status, cl_status, sum_status)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
-        .bind(r.id, r.source_id, r.topic, r.url, r.lang, r.title, r.snippet, r.image, r.published_at, now, clusterId, r.lang === 'en' ? 'pending' : 'none', r.topic === 'videos' ? 'skipped' : 'pending'),
+        .bind(r.id, r.source_id, r.topic, r.url, r.lang, r.title, r.snippet, r.image, r.published_at, now, clusterId, r.lang === 'en' ? 'pending' : 'none', r.topic === 'videos' ? 'skipped' : 'pending', r.topic === 'videos' ? 'pending' : null),
       db
         .prepare(`INSERT OR IGNORE INTO clusters (id, topic, lead_item_id, size, first_seen, last_seen, method) VALUES (?, ?, ?, 1, ?, ?, 'url')`)
         .bind(clusterId, r.topic, r.id, r.published_at, r.published_at),
@@ -168,15 +169,26 @@ export async function tokensUsedToday(db: D1Database, now: number): Promise<numb
 export interface RunResult {
   sources: SourceOutcome[];
   clusters: ClusterOutcome[] | 'no api key';
+  videos: SummaryOutcome[] | 'no gemini key';
 }
 
-export async function run(db: D1Database, now = Date.now(), fetcher: typeof fetch = fetch, ai: JsonCall | null = null): Promise<RunResult> {
+export async function run(
+  db: D1Database,
+  now = Date.now(),
+  fetcher: typeof fetch = fetch,
+  ai: JsonCall | null = null,
+  summarize: Summarize | null = null,
+): Promise<RunResult> {
   const sources = (
     await db.prepare('SELECT id, name, topic, feed_url, lang, refresh_min, etag, last_modified, last_try_at FROM sources WHERE enabled = 1').all<SourceRow>()
   ).results.filter((s) => isDue(s, now));
   const outcomes = await Promise.all(sources.map((s) => runSource(db, s, now, fetcher)));
   // Clustering: without a key, articles wait (up to 36 hours) and show on their own meanwhile.
-  const clusters = ai ? await clusterPending(db, ai, now, DAILY_TOKEN_CAP - (await tokensUsedToday(db, now))) : 'no api key';
+  // Clustering (Claude) and video summaries (Gemini) are independent: run them side by side.
+  const [clusters, videos] = await Promise.all([
+    ai ? clusterPending(db, ai, now, DAILY_TOKEN_CAP - (await tokensUsedToday(db, now))) : Promise.resolve('no api key' as const),
+    summarize ? summarizePending(db, summarize, now) : Promise.resolve('no gemini key' as const),
+  ]);
   await cleanup(db, now);
-  return { sources: outcomes, clusters };
+  return { sources: outcomes, clusters, videos };
 }
